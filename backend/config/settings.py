@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 
 
@@ -14,7 +15,7 @@ MIDDLEWARE = ["django.middleware.csrf.CsrfViewMiddleware"]
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "platform.sqlite3",
+        "NAME": Path(os.environ.get("BUGBENCH_DB_PATH", BASE_DIR / "platform.sqlite3")).resolve(),
         "OPTIONS": {"transaction_mode": "IMMEDIATE"},
     },
 }

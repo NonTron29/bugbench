@@ -75,35 +75,61 @@ Django resolved GET /api/posts/ to public_feed. The reference patch was applied 
 
 **Verified** with 18 backend tests, migration checks, all six curl calls against a temporary SQLite database, and both public-feed baselines. The current run endpoint returns a queued row with a null result.
 
-#### 2B. Execute queued attempts
+#### 2B. Execute and report one snapshot
 
-**Depends on** 2A and the pinned runtime image from milestone 1.
+**Depends on** 2A and the pinned runtime from milestone 1.
 
-- [ ] Add run_worker and backend/runner to claim queued records and assemble the exact starter version with its saved snapshot. Revalidate paths, exclude review material and execute python manage.py test --noinput.
-- [ ] Use non-root execution, no network, read-only project, writable temporary storage, one CPU, 512 MiB RAM, 64 processes, 15 seconds and 64 KiB captured output. Drain output without unbounded buffering. Exclude host secrets, Docker socket and platform database. Never execute a draft on the host.
-- [ ] Implement cleanup for every exit path, including timeout, shutdown and restart recovery. Leave queued jobs available.
+- [x] Add the standalone engine and manual execute_snapshot command. Match the requested challenge version, revalidate editable paths, copy the starter, and overlay the snapshot outside the challenge repository.
+- [x] Run a fresh container with the fixed Django command, disposable SQLite, non-root execution, disabled networking, a read-only bind mount and root filesystem, writable temporary storage, one CPU, 512 MiB RAM, 64 processes, 15 seconds, and 64 KiB of captured output.
+- [x] Capture per-test unittest results, assertion messages, project-relative frames, duration and bounded text. Require exit zero and a complete passing suite. Distinguish learner failures, timeouts and infrastructure errors.
+- [x] Clean up containers and project copies on completion, execution failure, timeout and handled interruption. Verify the baseline, reference, always-empty response and failure paths in automated tests.
 
-**Accept when** a real run uses its queued revision, a looping draft times out, the next attempt executes, and interrupted jobs and containers are cleaned up after restart.
+**Verified** with 34 tests, including all 18 existing platform tests and eight live Docker cases. The public-feed starter passed 1/3, the reference passed 3/3, and the empty response passed 1/3. A clean attempt passed after a timeout, and the integration checks found no leftover containers.
 
-#### 2C. Report and grade test outcomes
+#### 2C. Connect execution to the queue
 
-**Depends on** the working execution path from 2B.
+**Depends on** the tested engine from 2B.
 
-- [ ] Configure runtime/test_runner.py to collect per-test IDs, statuses, assertion details, relative frames, duration, summary and plain text. Preserve syntax and discovery errors.
-- [ ] Persist terminal results and set first_passed_at once on a complete pass. Require exit zero and every expected test passing. Classify learner failures and infrastructure errors separately.
-- [ ] Cover starter, reference, syntax errors, incomplete suites and retry after infrastructure failure in integration tests.
+- [x] Add the run_worker command with FIFO claims, a configurable empty-queue delay, a one-job mode and graceful shutdown.
+- [x] Run Docker outside database transactions. Store terminal results and the first successful completion in one transaction. Expose available results and duration through the existing run status route.
+- [x] Use conditional SQLite updates and bounded lock retries. Protect restart recovery with one process lock per database. Reconcile interrupted runs and remove resources scoped to that queue.
+- [x] Add Make commands and verify the full HTTP submission lifecycle with separate API and worker processes, a temporary platform database and real Docker.
 
-**Accept when** run status serves structured results with project frames, incomplete or skipped suites cannot earn a pass, and completed work remains saved.
+**Verified.** All 45 backend tests passed with Docker enabled, including the 34 previous tests. The separate-process demonstration observed the following results.
+
+| Case | Terminal status | Evidence |
+| --- | --- | --- |
+| Starter | failed | 1/3 passed |
+| Reference | passed | 3/3 passed |
+| Invalid Python | failed | SyntaxError and a posts/views.py frame |
+| Infinite loop | timed_out | About 15.1 seconds including cleanup |
+| Valid submission after timeout | passed | 3/3 passed |
+| Saved a newer draft after queueing | passed | Submitted revision 5 passed 3/3 while draft revision 6 remained saved |
+| Worker killed during execution | error | Restart removed one abandoned container and its workspace. The next submission passed 3/3 |
+
+Polling returned running status during execution. A second worker was refused while the first owned the queue. The first successful completion timestamp remained unchanged after later passes. The README curl lifecycle also passed against a temporary API and worker, ending with an observed 1/3 result and a reset to revision 2.
+
+**Remaining limits.** Execution is single-host and single-worker per SQLite database. Retries create new attempts. Public execution isolation, multi-user state, and distributed scheduling remain outside the MVP. The backend is ready for milestone 3.
 
 ### 3. Solve the first issue in the browser
 
-**Depends on** the working run API and worker.
+**Depends on** the working API and worker.
 
-- [ ] Set up React, TypeScript, Vite proxy and typed API calls. Build issue, reproduction steps, collapsible file tree, locks and CodeMirror tabs with Python highlighting, indentation, line numbers, undo and per-file cursor state.
-- [ ] Add save status, recovery, conflict comparison, Run tests and Cmd/Ctrl + Enter. Flush pending edits before enqueueing. Disable duplicate launches while active.
-- [ ] Show No runs yet before the first result, live run status, first failure with expected and actual values where available, expandable test rows, clickable project frames and raw text. Add retry and earlier-revision handling.
-- [ ] Provide narrow-screen Issue, Code and Results tabs, persistent run access, textual statuses and a screen-reader completion announcement.
-- [ ] Start a Playwright test against the real local stack with isolated platform state.
+#### 3A. Frontend architecture and read-only workspace
+
+- [x] Set up React, strict TypeScript, Vite, Tailwind, Router, Query and keyboard-accessible panes under frontend/.
+- [x] Build the real challenge library with search, filtering, progress, and loading, empty and error states.
+- [x] Build the issue, approved-file explorer, tabbed read-only source viewer and latest-results panel. Persist splitter sizes, and use section tabs on mobile.
+- [x] Verify type checking, the production build, isolated frontend tests, backend regression tests, and Chrome against the Django API and a saved Docker run.
+
+**Verified.** 12 frontend tests, 45 backend tests and the separate-process backend demonstration passed. Chrome passed at 1440×900, 1280×800, 1024×768 and 390×844. Screenshots were reviewed for the catalog, issue, code and results layouts. The current API provides skill and omits framework and tags. The UI renders optional metadata only when supplied.
+
+#### 3B. Edit and run from the workspace
+
+- [ ] Replace SourceViewer with CodeMirror 6. Add Python highlighting, indentation, undo, and per-file cursor and editor state.
+- [ ] Add save status, local recovery, conflict comparison, Run tests and Cmd/Ctrl + Enter. Flush pending changes before enqueueing and prevent duplicate launches while active.
+- [ ] Poll active runs and reconnect on reopen. Add links from project frames to source lines, announcements and stale-revision handling.
+- [ ] Extend the browser test through a complete edit, save, execution, and refresh cycle.
 
 **Accept when** a learner can run the untouched starter, follow a failing assertion, inspect URLs and the view, edit, refresh and pass 3/3. Verify editing during execution labels the old result, closing stops polling, reopening reconnects and failed saves retain text.
 

@@ -1,0 +1,42 @@
+PYTHON = .venv/bin/python
+MANAGE = $(PYTHON) backend/manage.py
+
+.PHONY: setup run worker test test-integration
+
+$(PYTHON):
+	python3 -m venv .venv
+
+setup: $(PYTHON)
+	$(PYTHON) -m pip install -r backend/requirements.txt
+	docker build -t bugbench-runtime:milestone-2b runtime
+	$(MANAGE) migrate --noinput
+
+run: $(PYTHON)
+	$(MANAGE) runserver 127.0.0.1:8000
+
+worker: $(PYTHON)
+	$(MANAGE) run_worker
+
+test: $(PYTHON)
+	$(MANAGE) test tests --noinput
+
+test-integration: $(PYTHON)
+	BUGBENCH_DOCKER_TESTS=1 $(MANAGE) test tests --noinput
+	$(PYTHON) backend/tests/verify_backend.py
+
+.PHONY: frontend-install frontend frontend-test frontend-build frontend-browser-test
+
+frontend-install:
+	npm --prefix frontend ci
+
+frontend:
+	npm --prefix frontend run dev
+
+frontend-test:
+	npm --prefix frontend test
+
+frontend-build:
+	npm --prefix frontend run build
+
+frontend-browser-test:
+	npm --prefix frontend run test:browser

@@ -52,11 +52,15 @@ class QueueRunSerializer(RequestSerializer):
 
 class RunSerializer(serializers.ModelSerializer):
     result = serializers.JSONField(source="result_json", read_only=True)
+    duration_ms = serializers.SerializerMethodField()
+
+    def get_duration_ms(self, run):
+        return run.result_json.get("duration_ms") if run.result_json else None
 
     class Meta:
         model = Run
         fields = (
             "id", "challenge_slug", "challenge_version", "revision", "status",
-            "result", "created_at", "started_at", "finished_at",
+            "result", "created_at", "started_at", "finished_at", "duration_ms",
         )
         read_only_fields = fields
