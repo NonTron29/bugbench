@@ -1,0 +1,10 @@
+diff --git a/posts/views.py b/posts/views.py
+--- a/posts/views.py
++++ b/posts/views.py
+@@ -4,5 +4,5 @@
+ 
+ 
+ def public_feed(request):
+-    posts = Post.objects.order_by("-created_at", "-pk")
++    posts = Post.objects.filter(is_published=True).order_by("-created_at", "-pk")
+     return JsonResponse({"posts": list(posts.values("id", "title"))})

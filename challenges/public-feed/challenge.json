@@ -1,0 +1,33 @@
+{
+  "slug": "public-feed",
+  "version": 1,
+  "title": "Draft posts appear in the public feed",
+  "difficulty": "Easy",
+  "skill": "Trace a request and filter an ORM queryset",
+  "estimated_minutes": 10,
+  "report": "I saved a post as a draft, then opened the public feed. My draft was already visible. Published posts should appear newest first. If there are only drafts, the feed should be empty.",
+  "reproduction_steps": [
+    "Create one draft post and one published post. The tests set up these records automatically.",
+    "Request GET /api/posts/ and inspect the response."
+  ],
+  "expected_behavior": "The endpoint returns HTTP 200 with only published posts, newest first. If there are only drafts, posts is an empty list.",
+  "hints": [
+    "Trace the URL to the view. Where does the view decide which rows belong in the response?",
+    "Compare what order_by() changes with what filter() changes. Which field records publication status?"
+  ],
+  "files": [
+    {"path": "manage.py", "editable": false},
+    {"path": "blog/settings.py", "editable": false},
+    {"path": "blog/urls.py", "editable": false},
+    {"path": "posts/urls.py", "editable": false},
+    {"path": "posts/models.py", "editable": false},
+    {"path": "posts/views.py", "editable": true},
+    {"path": "posts/tests.py", "editable": false},
+    {"path": "posts/migrations/0001_initial.py", "editable": false}
+  ],
+  "expected_tests": [
+    "posts.tests.PublicFeedTests.test_excludes_drafts",
+    "posts.tests.PublicFeedTests.test_orders_newest_first",
+    "posts.tests.PublicFeedTests.test_only_drafts"
+  ]
+}
