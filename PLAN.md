@@ -28,7 +28,7 @@ Keep the proposed stack. Three long-lived local processes suffice. Vite serves t
 
 | Risk | MVP decision |
 | --- | --- |
-| SQLite writes compete with autosave | Keep transactions short. Use conditional writes on revision and queued status, check affected rows and never hold a transaction while Docker runs. Enforce one worker with a local process lock before restart cleanup. |
+| SQLite writes compete with autosave | Keep transactions short. Use an IMMEDIATE transaction for each draft write or snapshot and a conditional status update for each run claim. Close the transaction before Docker runs. Enforce one worker with a local process lock before restart cleanup. |
 | Two tabs or slow saves overwrite work | Serialize saves, acknowledge only the text sent and retain subsequent edits. On HTTP 409 stop autosave, fetch the saved copy for comparison and require explicit reconciliation. Keep a per-tab recovery copy until acknowledged. |
 | Changing a starter changes a queued run | Key state by slug and version. Bump the version when starter or tests change. If the exact version is unavailable, return an infrastructure error. Never silently use a newer starter. |
 | Anonymous writes bypass intended CSRF checks | Bind both servers to loopback, preserve the browser host through the proxy, issue a CSRF cookie on load and explicitly enforce token checks on unsafe DRF requests, including anonymous ones. Test missing and valid tokens. |
@@ -64,16 +64,36 @@ Django resolved GET /api/posts/ to public_feed. The reference patch was applied 
 
 ### 2. Save and execute real attempts
 
-**Depends on** the verified exercise and image from milestone 1.
+#### 2A. Platform backend and API
 
-- [ ] Create backend/config and practice, migrations and a curated manifest loader. Use unique Draft and Progress rows per slug/version. Store Run UUID, version, revision, immutable snapshot, status, result and timestamps. Index status and creation time. Derive attempts from runs.
-- [ ] Implement challenge detail, draft PUT, run POST and run GET under /api/ per AGENTS.md. Reject unknown slugs, undeclared or locked paths, symlinks, non-text edits and merged drafts above 128 KiB in UTF-8. Test stale saves and stale runs.
-- [ ] Add run_worker and backend/runner. Revalidate paths before copying, exclude review material and mount only the assembled project. Execute python manage.py test --noinput with runtime/test_runner.py configured in exercise settings.
+**Depends on** the verified public-feed manifest and starter from milestone 1.
+
+- [x] Add the separate Django REST Framework project, platform SQLite database and migrations for Draft, Run and Progress. Scope state to challenge slug and version. Derive attempts from runs.
+- [x] Load the curated catalog and serve only manifest-declared files. Implement list, detail, draft, queue, run status and reset endpoints.
+- [x] Enforce CSRF, the exact editable-path allowlist and a 128 KiB limit on merged draft text. Serialize revision checks and writes in short SQLite IMMEDIATE transactions.
+- [x] Queue a copy of the requested draft revision. Verify that edits and reset preserve old snapshots, attempts and completion.
+
+**Verified** with 18 backend tests, migration checks, all six curl calls against a temporary SQLite database, and both public-feed baselines. The current run endpoint returns a queued row with a null result.
+
+#### 2B. Execute queued attempts
+
+**Depends on** 2A and the pinned runtime image from milestone 1.
+
+- [ ] Add run_worker and backend/runner to claim queued records and assemble the exact starter version with its saved snapshot. Revalidate paths, exclude review material and execute python manage.py test --noinput.
 - [ ] Use non-root execution, no network, read-only project, writable temporary storage, one CPU, 512 MiB RAM, 64 processes, 15 seconds and 64 KiB captured output. Drain output without unbounded buffering. Exclude host secrets, Docker socket and platform database. Never execute a draft on the host.
-- [ ] Collect per-test IDs, statuses, assertion details, relative frames, duration, summary and plain text via Django and unittest hooks. Require exit zero and every expected test passing. Reject empty, skipped, duplicate or incomplete results.
-- [ ] Persist queued → running → passed, failed, timed_out or error. Classify assertions, exceptions and syntax errors as failed. Give infrastructure errors a retry path. Set first_passed_at only once. Implement cleanup and restart recovery.
+- [ ] Implement cleanup for every exit path, including timeout, shutdown and restart recovery. Leave queued jobs available.
 
-**Accept when** API tests reject invalid edits and stale revisions, and a later edit cannot affect a queued attempt. Docker integration tests reproduce milestone 1, identify a syntax error by file and line, time out an infinite loop and then pass a clean run. Interrupt and restart the worker. Verify the interrupted job becomes error, saved work survives and no owned container or temporary copy remains.
+**Accept when** a real run uses its queued revision, a looping draft times out, the next attempt executes, and interrupted jobs and containers are cleaned up after restart.
+
+#### 2C. Report and grade test outcomes
+
+**Depends on** the working execution path from 2B.
+
+- [ ] Configure runtime/test_runner.py to collect per-test IDs, statuses, assertion details, relative frames, duration, summary and plain text. Preserve syntax and discovery errors.
+- [ ] Persist terminal results and set first_passed_at once on a complete pass. Require exit zero and every expected test passing. Classify learner failures and infrastructure errors separately.
+- [ ] Cover starter, reference, syntax errors, incomplete suites and retry after infrastructure failure in integration tests.
+
+**Accept when** run status serves structured results with project frames, incomplete or skipped suites cannot earn a pass, and completed work remains saved.
 
 ### 3. Solve the first issue in the browser
 
@@ -91,7 +111,7 @@ Django resolved GET /api/posts/ to public_feed. The reference patch was applied 
 
 **Depends on** a working browser session.
 
-- [ ] Add the library GET and hint, solution and reset POST endpoints. Persist hint count and solution reveal. Return only revealed help until a pass or explicit solution request.
+- [ ] Add hint and solution POST endpoints. Persist hint count and solution reveal. Return only revealed help until a pass or explicit solution request.
 - [ ] Show one hint per click, then support review with root cause, reference diff, regression coverage and reflection. Offer Next challenge when available.
 - [ ] Confirm reset, coordinate pending saves and restore starter text as a new revision using base_revision. Preserve attempts and completion.
 - [ ] Show difficulty, skill, time, Start/Resume/Review and solved count from the catalog. Extend browser coverage through review and reset.
