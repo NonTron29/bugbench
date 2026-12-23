@@ -5,6 +5,16 @@ import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (/\/node_modules\/@codemirror\/(state|view)\//.test(id)) return 'editor-core'
+          if (/\/node_modules\/(@codemirror|@lezer|codemirror)\//.test(id)) return 'editor-features'
+        },
+      },
+    },
+  },
   server: {
     host: '127.0.0.1',
     proxy: {
@@ -13,7 +23,7 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
-    include: ['src/**/*.test.tsx'],
+    include: ['src/**/*.test.{ts,tsx}'],
     setupFiles: ['./tests/setup.ts'],
     alias: {
       // jsdom needs the browser build. The package's Node export skips layout effects.

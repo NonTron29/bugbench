@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
-import { api } from '../api/client'
+import type { Run } from '../types/api'
+import { api, ApiError } from '../api/client'
 
 export function useCatalog() {
   return useQuery({ queryKey: ['catalog'], queryFn: ({ signal }) => api.catalog(signal) })
@@ -13,6 +14,10 @@ export function useChallenge(slug: string) {
   })
 }
 
+export function isActiveRun(run: Run) {
+  return run.status === 'queued' || run.status === 'running'
+}
+
 export function useRun(id: string | null) {
   return useQuery({
     queryKey: ['run', id],
@@ -21,5 +26,9 @@ export function useRun(id: string | null) {
       return api.run(id, signal)
     },
     enabled: Boolean(id),
+    refetchInterval: (query) => {
+      if (query.state.error instanceof ApiError && query.state.error.status === 404) return false
+      return !query.state.data || isActiveRun(query.state.data) ? 1000 : false
+    },
   })
 }

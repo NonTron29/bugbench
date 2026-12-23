@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router-dom'
+import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 import { App } from './App'
 import type { Catalog, Challenge, Run } from './types/api'
@@ -58,9 +58,8 @@ function mount(path = '/', detail = challenge, customCatalog?: () => Promise<Res
   })
   vi.stubGlobal('fetch', fetchMock)
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } })
-  const root = render(
-    <QueryClientProvider client={client}><MemoryRouter initialEntries={[path]}><App /></MemoryRouter></QueryClientProvider>,
-  )
+  const router = createMemoryRouter([{ path: '*', element: <App /> }], { initialEntries: [path] })
+  const root = render(<QueryClientProvider client={client}><RouterProvider router={router} /></QueryClientProvider>)
   return { ...root, fetchMock }
 }
 
@@ -127,7 +126,7 @@ describe('workspace', () => {
     expect(await screen.findByRole('heading', { name: title, level: 1 })).toBeVisible()
     expect(screen.getByText(challenge.report)).toBeVisible()
     expect(screen.getByText(challenge.expected_behavior)).toBeVisible()
-    await userEvent.click(screen.getByRole('link', { name: 'Back to challenges' }))
+    await userEvent.click(screen.getByRole('link', { name: /^Challenges$/ }))
     expect(await screen.findByRole('heading', { name: 'Challenges' })).toBeVisible()
   })
 
@@ -145,7 +144,7 @@ describe('workspace', () => {
     await user.click(screen.getByRole('treeitem', { name: 'posts/tests.py' }))
     expect(screen.getByRole('tab', { name: 'posts/tests.py' })).toHaveAttribute('aria-selected', 'true')
     await user.click(screen.getByRole('tab', { name: 'posts/views.py' }))
-    expect(screen.getByText('Preview only')).toBeVisible()
+    expect(screen.getByText('Editable file')).toBeVisible()
     await user.click(screen.getByRole('button', { name: 'Close posts/models.py' }))
     expect(screen.queryByRole('tab', { name: 'posts/models.py' })).not.toBeInTheDocument()
     expect(screen.getByRole('tab', { name: 'posts/views.py' })).toHaveFocus()
@@ -160,7 +159,6 @@ describe('workspace', () => {
   it('renders real-response-shaped test details and frames from the latest run', async () => {
     mount('/challenges/public-feed', { ...challenge, latest_run_id: 'test-run' })
     expect(await screen.findByText('0 of 1 tests passed')).toBeVisible()
-    await userEvent.click(screen.getByText('test_drafts'))
     expect(screen.getByText('Expected one post')).toBeVisible()
     expect(screen.getByText('posts/tests.py:12')).toBeVisible()
   })

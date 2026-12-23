@@ -40,3 +40,11 @@ frontend-build:
 
 frontend-browser-test:
 	npm --prefix frontend run test:browser
+
+.PHONY: dev frontend-debugging-test
+
+dev: $(PYTHON)
+	$(PYTHON) scripts/dev.py
+
+frontend-debugging-test:
+	BUGBENCH_BROWSER_LIVE=1 npm --prefix frontend run test:browser -- tests/debugging.spec.ts --project desktop

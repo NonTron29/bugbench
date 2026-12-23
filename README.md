@@ -40,31 +40,51 @@ absolute path in both terminals if you want different local state, and run
 
 ## Start the browser workspace
 
-With the Python setup above complete, install the locked frontend dependencies
-using Node 20.19+ or 22.12+ in a supported release line.
+With Docker running, install the runtime and locked frontend dependencies once.
+Use Python 3.13 and a supported Node release that meets the version in
+`frontend/package.json`.
 
 ```sh
+make setup
 make frontend-install
-make frontend
+make dev
 ```
 
-Keep Django running in another terminal with `make run`, then open
-`http://127.0.0.1:5173`. Vite proxies relative `/api/` requests to Django
-at `http://127.0.0.1:8000` by default. For a backend on another local port,
-set `BUGBENCH_API_TARGET` before starting Vite. Django's CSRF and host settings
-stay in effect.
+Open `http://127.0.0.1:5173`. The dev command applies pending migrations and
+starts Django, the Docker worker, and Vite. Ctrl+C stops all three and gives
+the worker time to finish any active attempt and clean up. Set
+`BUGBENCH_API_PORT` and `BUGBENCH_FRONTEND_PORT` to use different loopback
+ports. The individual `make run`, `make worker`, and `make frontend`
+commands are also available. When running Vite by itself,
+`BUGBENCH_API_TARGET` can point its same-origin `/api/` proxy at a different
+local Django address. Django still enforces CSRF and allowed hosts.
 
-The library and read-only workspace only require Django and Vite. Start
-`make worker` in a third terminal if you want to create real runs through
-the curl workflow below. The workspace reads the latest available run on
-entry or reload. Code editing, autosaving, run submission, and live polling
-belong to a later phase.
+### Debug from the workspace
 
-Desktop panes can be resized by dragging their dividers or focusing a
-divider and pressing the arrow keys. The toolbar collapses and restores
-the sidebar and test results. Sizes are saved in browser storage. Narrow
-screens use Issue, Files, Code, and Results tabs. In Files, use the arrow
-keys to move or expand directories and Enter to open a file.
+1. Open public-feed and select **Run Tests** to reproduce the failure. Open
+   a failure in **Test Results** or switch to **Output** for the raw log.
+2. Select a traceback location to open and focus the corresponding file.
+   The editor flashes the target line. An earlier-revision warning means
+   that line numbers may have shifted.
+3. Open an editable file, make a change, and watch the toolbar. Autosave waits
+   500 ms after the last edit. **Cmd/Ctrl+S** saves immediately. Tests and other
+   locked files support selection, reading, and search. Use **Cmd/Ctrl+F** for
+   editor search. Press **Option+Shift+M** on macOS or **Ctrl+M** elsewhere to
+   toggle whether Tab indents or moves focus.
+4. Select **Run Tests** or press **Cmd/Ctrl+Enter**. The workspace flushes
+   the draft before asking Django to freeze its confirmed revision. Polling
+   stops on completion or when you leave. Reopening reconnects to the latest
+   run. You can continue editing while it runs.
+5. If two tabs save against the same revision, the stale tab keeps its text
+   and offers **Compare drafts**. Select the saved draft or explicitly keep
+   and save your changes. The browser also keeps an unconfirmed recovery
+   copy in that tab's session storage while it is available.
+6. **Reset** restores the starter, clears old editor undo history, and
+   preserves attempts and earned completion. It asks before discarding edits.
+
+Desktop dividers support mouse and keyboard resizing. The toolbar can collapse
+and restore the sidebar and test results, and pane sizes persist in browser
+storage. Narrow screens use Issue, Files, Code, and Results tabs.
 
 ### Frontend verification
 
@@ -75,15 +95,16 @@ cd frontend
 npx playwright install chromium
 cd ..
 make frontend-browser-test
+make frontend-debugging-test
 ```
 
 The production build also runs the strict TypeScript checker. Playwright
 starts Django and Vite using an isolated temporary database and saves
 screenshots under `frontend/test-results/`. It verifies 1440×900, 1280×800,
 1024×768, and 390×844 layouts. For a run featuring real Docker output, build
-the runtime with `make setup` and use
-`BUGBENCH_BROWSER_RUN=1 make frontend-browser-test`. You can select an
-installed Chrome with `BUGBENCH_BROWSER_CHANNEL=chrome`.
+the runtime with `make setup`. The debugging target runs the full desktop
+edit, save, run, traceback, reset, and conflict workflow using a real worker.
+You can select an installed Chrome with `BUGBENCH_BROWSER_CHANNEL=chrome`.
 
 ### Frontend layout
 
@@ -92,7 +113,8 @@ installed Chrome with `BUGBENCH_BROWSER_CHANNEL=chrome`.
 | `frontend/src/api`, `types`, `hooks/queries.ts` | REST fetches, response shapes, query keys and cancellation |
 | `frontend/src/pages` | Library and workspace routes |
 | `frontend/src/components/ui`, `layout`, `challenges` | Shared controls, navigation and catalog presentation |
-| `frontend/src/components/workspace`, `hooks/useFileTabs.ts` | Issue, tree, file tabs, source preview, pane layout and saved results |
+| `frontend/src/components/workspace`, `hooks/useFileTabs.ts` | Issue, tree, CodeMirror state, pane layout and debugging console |
+| `frontend/src/workspace/draft.ts`, `hooks/useDraft.ts`, `hooks/useExecution.ts` | Draft serialization, conflict recovery, navigation guard and run orchestration |
 | `frontend/src/styles`, `utils` | Tailwind tokens, layout styles, and repository-tree helpers |
 | `frontend/tests` | Test setup and live browser verification |
 

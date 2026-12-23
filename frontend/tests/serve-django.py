@@ -2,6 +2,7 @@
 
 import os
 import signal
+import subprocess
 import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -33,4 +34,19 @@ with TemporaryDirectory(prefix="bugbench-browser-") as directory:
         if response.status_code != 202:
             raise RuntimeError(f"Could not queue browser fixture: {response.status_code}")
         call_command("run_worker", once=True)
-    call_command("runserver", "127.0.0.1:8093", use_reloader=False)
+    worker = None
+    try:
+        if os.environ.get("BUGBENCH_BROWSER_LIVE") == "1":
+            worker = subprocess.Popen(
+                [sys.executable, str(root / "backend/manage.py"), "run_worker", "--poll-interval", "0.15"],
+                start_new_session=True,
+            )
+        call_command("runserver", "127.0.0.1:8093", use_reloader=False)
+    finally:
+        if worker and worker.poll() is None:
+            worker.terminate()
+            try:
+                worker.wait(timeout=35)
+            except subprocess.TimeoutExpired:
+                worker.kill()
+                worker.wait()

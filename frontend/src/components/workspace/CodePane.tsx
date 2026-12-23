@@ -4,9 +4,19 @@ import { fileName } from '../../utils/repository'
 import type { useFileTabs } from '../../hooks/useFileTabs'
 import { Feedback } from '../ui/Feedback'
 import { tabKey } from '../ui/Tabs'
-import { SourceViewer } from './SourceViewer'
+import { SourceEditor } from './SourceEditor'
+import type { EditorCache, Jump } from './SourceEditor'
+import type { Draft, DraftSnapshot } from '../../workspace/draft'
 
-export function CodePane({ tabs }: { tabs: ReturnType<typeof useFileTabs> }) {
+interface CodePaneProps {
+  tabs: ReturnType<typeof useFileTabs>
+  draft: Draft
+  state: DraftSnapshot
+  cache: EditorCache
+  jump: Jump | null
+}
+
+export function CodePane({ tabs, draft, state, cache, jump }: CodePaneProps) {
   const tabButtons = useRef(new Map<string, HTMLButtonElement>())
   const focusAfterClose = useRef(false)
   const area = useRef<HTMLDivElement>(null)
@@ -40,6 +50,7 @@ export function CodePane({ tabs }: { tabs: ReturnType<typeof useFileTabs> }) {
               role="tab"
               title={path}
               aria-label={path}
+              aria-description={Object.hasOwn(state.dirty, path) ? 'Unsaved changes' : undefined}
               aria-selected={tabs.active === path}
               aria-controls={tabs.active === path ? 'source-file' : undefined}
               tabIndex={tabs.active === path ? 0 : -1}
@@ -52,7 +63,9 @@ export function CodePane({ tabs }: { tabs: ReturnType<typeof useFileTabs> }) {
                 tabs.select(target)
                 tabButtons.current.get(target)?.focus()
               }}
-            ><FileCode2 size={15} className="file-icon" />{fileName(path)}</button>
+            ><FileCode2 size={15} className="file-icon" />{fileName(path)}
+              {Object.hasOwn(state.dirty, path) && <span className="dirty-dot" title="Unsaved changes" aria-hidden="true" />}
+            </button>
             <button className="tab-close" aria-label={`Close ${path}`} onClick={() => {
               focusAfterClose.current = true
               tabs.close(path)
@@ -62,7 +75,7 @@ export function CodePane({ tabs }: { tabs: ReturnType<typeof useFileTabs> }) {
       </div>
       {tabs.file ? (
         <div role="tabpanel" id="source-file" aria-labelledby={`source-tab-${tabs.open.indexOf(tabs.file.path)}`} className="source-panel">
-          <SourceViewer key={tabs.file.path} file={tabs.file} />
+          <SourceEditor file={tabs.file} draft={draft} generation={state.generation} resetting={state.resetting} cache={cache} jump={jump} />
         </div>
       ) : <Feedback title="No file open" detail="Select a file in the explorer to view its source." />}
     </div>

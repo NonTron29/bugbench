@@ -12,5 +12,17 @@ Object.defineProperty(window, 'matchMedia', {
 afterEach(() => {
   cleanup()
   localStorage.clear()
+  sessionStorage.clear()
   vi.unstubAllGlobals()
+})
+
+Object.defineProperty(HTMLDialogElement.prototype, 'showModal', {
+  writable: true,
+  value(this: HTMLDialogElement) { this.setAttribute('open', '') },
+})
+
+// jsdom does not lay out text. CodeMirror still queries range geometry.
+Object.assign(Range.prototype, {
+  getClientRects: () => [],
+  getBoundingClientRect: () => new DOMRect(),
 })

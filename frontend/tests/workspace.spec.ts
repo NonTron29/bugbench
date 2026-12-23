@@ -35,7 +35,6 @@ test('browse a real challenge and use the workspace', async ({ page }, testInfo)
   if (mobile) await page.getByRole('tab', { name: 'Results', exact: true }).click()
   if (seededRun) {
     await expect(page.getByText('1 of 3 tests passed')).toBeVisible()
-    await page.getByText('test_excludes_drafts', { exact: true }).click()
     await expect(page.getByText(/AssertionError/).first()).toBeVisible()
   } else {
     await expect(page.getByText('No test results yet')).toBeVisible()
@@ -89,6 +88,6 @@ test('browse a real challenge and use the workspace', async ({ page }, testInfo)
     const element = document.documentElement
     return element.scrollWidth <= innerWidth && element.scrollHeight <= innerHeight
   })).toBe(true)
-  await page.getByRole('link', { name: 'Back to challenges' }).click()
+  await page.getByRole('link', { name: 'Challenges', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Challenges' })).toBeVisible()
 })

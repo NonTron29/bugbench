@@ -5,6 +5,7 @@ export default defineConfig({
   testMatch: '**/*.spec.ts',
   timeout: 30_000,
   workers: 1,
+  outputDir: process.env.BUGBENCH_BROWSER_LIVE === '1' ? 'test-results/debugging' : 'test-results/navigation',
   reporter: 'list',
   use: {
     baseURL: 'http://127.0.0.1:5193',
@@ -23,7 +24,7 @@ export default defineConfig({
     {
       command: '../.venv/bin/python tests/serve-django.py',
       url: 'http://127.0.0.1:8093/api/challenges/',
-      gracefulShutdown: { signal: 'SIGTERM', timeout: 8_000 },
+      gracefulShutdown: { signal: 'SIGTERM', timeout: 40_000 },
     },
     {
       command: 'npm run dev -- --port 5193 --strictPort',

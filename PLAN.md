@@ -126,12 +126,24 @@ Polling returned running status during execution. A second worker was refused wh
 
 #### 3B. Edit and run from the workspace
 
-- [ ] Replace SourceViewer with CodeMirror 6. Add Python highlighting, indentation, undo, and per-file cursor and editor state.
-- [ ] Add save status, local recovery, conflict comparison, Run tests and Cmd/Ctrl + Enter. Flush pending changes before enqueueing and prevent duplicate launches while active.
-- [ ] Poll active runs and reconnect on reopen. Add links from project frames to source lines, announcements and stale-revision handling.
-- [ ] Extend the browser test through a complete edit, save, execution, and refresh cycle.
+- [x] Replace the source preview with CodeMirror 6. Add Python editing tools, enforce file permissions, and preserve per-file undo, selection, and scroll state.
+- [x] Add debounced draft saves, shortcuts, local recovery, and explicit conflict comparison. Flush changes before submitting the confirmed revision.
+- [x] Poll active jobs, reconnect on reopen, and surface earlier revisions. Add focused traceback navigation, raw output, pass feedback, and completion refresh.
+- [x] Confirm reset, clear obsolete editor state, and preserve attempts and earned completion. Add a single supervised local dev command.
 
-**Accept when** a learner can run the untouched starter, follow a failing assertion, inspect URLs and the view, edit, refresh and pass 3/3. Verify editing during execution labels the old result, closing stops polling, reopening reconnects and failed saves retain text.
+**Verified.** 23 frontend tests passed and the strict TypeScript production build succeeded. All 45 backend tests and the separate-process Docker regression workflow passed. Chrome verified the full editing workflow through Django and the real worker on a temporary database.
+
+| Browser case | Observed result |
+| --- | --- |
+| Unchanged starter | 1 of 3 tests passed |
+| Edited queryset | 3 of 3 tests passed and the library showed 1 of 1 solved |
+| Invalid Python | SyntaxError with a clickable source location and highlighted line |
+| Autosave and refresh | Django restored the edited source |
+| Edit during execution and reload | The earlier run finished, and the newer saved text remained |
+| Reset after a pass | Starter returned, old undo cleared, and completion remained |
+| Two-tab conflict | Django returned 409, and both versions remained available until an explicit recovery choice |
+
+The responsive Chrome regression passed at 1440×900, 1280×800, 1024×768 and 390×844. Screenshots were reviewed. The dev supervisor started all three services and Ctrl+C released both ports. Conflict recovery compares whole files and offers an explicit choice. The unsaved recovery copy lives in the current browser tab.
 
 ### 4. Complete the teaching and progress loop
 
