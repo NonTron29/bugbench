@@ -1,5 +1,5 @@
 import { api, ApiError } from '../api/client'
-import type { Challenge } from '../types/api'
+import type { RunSuite, Challenge } from '../types/api'
 
 type Files = Record<string, string>
 export type SaveStatus = 'Saved' | 'Unsaved changes' | 'Saving' | 'Save failed' | 'Revision conflict'
@@ -163,7 +163,7 @@ export class Draft {
     return true
   }
 
-  async submit() {
+  async submit(suite: RunSuite = 'challenge') {
     if (this.held) return null
     this.held = true
     clearTimeout(this.timer)
@@ -173,7 +173,7 @@ export class Draft {
         if (!await this.saveOne()) return null
       }
       if (this.current.status === 'Revision conflict') return null
-      return await api.submit(this.slug, this.current.revision)
+      return await api.submit(this.slug, this.current.revision, suite)
     } catch (error) {
       if (error instanceof ApiError && error.status === 409) {
         this.failure(error, 'Could not queue tests.')

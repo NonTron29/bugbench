@@ -50,10 +50,18 @@ def write_draft(challenge, base_revision, changes=None):
 
 
 @transaction.atomic
-def queue_run(challenge, revision):
+def queue_run(challenge, revision, suite):
     draft = read_draft(challenge)
     require_revision(draft, revision)
-    validate_size(draft.files_json)
+    snapshot = draft.files_json.copy()
+    custom = challenge.custom_test
+    if suite == Run.Suite.CUSTOM:
+        if custom is None:
+            raise ValidationError({"suite": "This challenge does not have a personal test file."})
+        snapshot.setdefault(custom.path, custom.text)
+    elif custom:
+        snapshot.pop(custom.path, None)
+    validate_size(snapshot)
     return Run.objects.create(
-        **challenge.key, revision=draft.revision, snapshot_json=draft.files_json.copy()
+        **challenge.key, revision=draft.revision, snapshot_json=snapshot, suite=suite
     )

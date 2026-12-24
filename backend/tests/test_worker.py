@@ -83,7 +83,7 @@ class WorkerTests(TestCase):
         }, format="json")
         self.assertEqual(reset.status_code, 200)
 
-        def execute(slug, version, snapshot, *, queue_scope):
+        def execute(slug, version, snapshot, *, queue_scope, suite):
             response = self.client.get(reverse("run-detail", args=[run.pk]))
             self.assertEqual(response.status_code, 200)
             self.assertEqual(response.data["status"], "running")
@@ -92,6 +92,7 @@ class WorkerTests(TestCase):
             self.assertIsNone(response.data["finished_at"])
             self.assertEqual(snapshot, {PATH: "# submitted"})
             self.assertEqual(queue_scope, SCOPE)
+            self.assertEqual(suite, Run.Suite.CHALLENGE)
             return outcome(Run.Status.PASSED)
 
         self.engine.side_effect = execute
@@ -103,6 +104,24 @@ class WorkerTests(TestCase):
         self.assertTrue(run.created_at <= run.started_at <= run.finished_at)
         self.assertEqual(run.snapshot_json, {PATH: "# submitted"})
         self.assertEqual(Progress.objects.get().first_passed_at, run.finished_at)
+
+    def test_passing_personal_tests_do_not_award_challenge_progress(self):
+        run = Run.objects.create(
+            **load_challenge(CHALLENGE).key, revision=0, snapshot_json={}, suite=Run.Suite.CUSTOM
+        )
+        self.engine.return_value = {
+            **result("passed", tests=[{"id": "my_tests.MyTests.test_example",
+                                      "name": "test_example", "status": "passed"}]),
+            "duration_ms": 10,
+        }
+        self.consume()
+        run.refresh_from_db()
+        self.assertEqual(run.status, Run.Status.PASSED)
+        self.assertFalse(Progress.objects.exists())
+        detail = self.client.get(reverse("challenge-detail", args=[CHALLENGE])).data
+        self.assertIsNone(detail["best_passed"])
+        self.assertFalse(detail["solution_available"])
+        self.assertEqual(detail["attempt_count"], 0)
 
     def test_terminal_outcomes_survive_repeated_worker_starts_and_first_pass_is_preserved(self):
         statuses = [Run.Status.FAILED, Run.Status.TIMED_OUT, Run.Status.ERROR, Run.Status.PASSED, Run.Status.PASSED]

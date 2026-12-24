@@ -57,11 +57,40 @@ class PracticeAPITests(APITestCase):
         self.assertEqual(set(entry["path"] for entry in detail["files"]), {
             entry["path"] for entry in self.challenge.manifest["files"]
         })
-        self.assertEqual([entry["path"] for entry in detail["files"] if entry["editable"]], [self.editable])
+        self.assertEqual([entry["path"] for entry in detail["files"] if entry["editable"]], [self.editable, "my_tests.py"])
+        self.assertEqual(detail["custom_test_path"], "my_tests.py")
         self.assertNotIn("hints", detail)
         self.assertNotIn("expected_tests", detail)
         self.assertNotIn("solution", detail)
         self.assertFalse(Draft.objects.exists())
+
+    def test_personal_tests_are_saved_and_snapshotted_only_for_the_personal_suite(self):
+        personal = "my_tests.py"
+        response = self.client.put(self.draft, {
+            "base_revision": 0, "files": {personal: "# personal test"},
+        }, format="json")
+        revision = response.data["revision"]
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(self.client.post(self.runs, {
+            "revision": revision, "suite": "posts.tests",
+        }, format="json").status_code, 400)
+        official = self.queue(revision)
+        custom = self.client.post(self.runs, {"revision": revision, "suite": "custom"}, format="json")
+        self.assertEqual(custom.status_code, 202)
+        self.assertEqual(custom.data["suite"], "custom")
+        self.assertNotIn(personal, Run.objects.get(pk=official.data["id"]).snapshot_json)
+        self.assertEqual(Run.objects.get(pk=custom.data["id"]).snapshot_json[personal], "# personal test")
+
+        self.assertEqual(self.reset_draft(revision).status_code, 200)
+        snapshot = self.client.get(reverse("run-snapshot", args=[custom.data["id"]])).data
+        self.assertIn({"path": personal, "text": "# personal test"}, snapshot["files"])
+        detail = self.client.get(self.detail).data
+        self.assertEqual(str(detail["latest_run_id"]), custom.data["id"])
+        self.assertEqual(detail["attempt_count"], 1)
+        self.assertEqual(detail["expected_test_count"], 3)
+        files = {entry["path"]: entry for entry in detail["files"]}
+        self.assertEqual(files[personal]["text"], self.challenge.custom_test.text)
+        self.assertFalse(files["posts/tests.py"]["editable"])
 
     def test_saves_increment_revision_and_preserve_file_text(self):
         text = "  # café\r\n\n"

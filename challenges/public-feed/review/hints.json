@@ -1,0 +1,17 @@
+[
+  {
+    "level": 1,
+    "title": "Follow the request",
+    "text": "Trace the request from the URL configuration to the view. Which part of the application determines what records are returned?"
+  },
+  {
+    "level": 2,
+    "title": "Look at which rows are selected",
+    "text": "Consider the difference between ordering database records and restricting which records are retrieved. What would sorting the same collection change?"
+  },
+  {
+    "level": 3,
+    "title": "Check the model and QuerySet methods",
+    "text": "Investigate Django's QuerySet.filter() method and the is_published field defined in the Post model. Keep the ordering that the feed already uses."
+  }
+]

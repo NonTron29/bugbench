@@ -16,10 +16,12 @@ class InvalidSnapshot(ValueError):
     pass
 
 
-def validate_snapshot(challenge, snapshot):
+def validate_snapshot(challenge, snapshot, *, suite="challenge"):
     if not isinstance(snapshot, Mapping):
         raise InvalidSnapshot("Snapshot must map editable paths to text.")
     editable = challenge.editable_files
+    if suite == "custom" and challenge.custom_test:
+        editable[challenge.custom_test.path] = challenge.custom_test.text
     changes = dict(snapshot)
     size = 0
     for path, text in changes.items():
@@ -59,8 +61,8 @@ def copy_starter(source, target):
 
 
 @contextmanager
-def prepare_workspace(challenge, snapshot, *, queue_scope=None):
-    changes = validate_snapshot(challenge, snapshot)
+def prepare_workspace(challenge, snapshot, *, queue_scope=None, suite="challenge"):
+    changes = validate_snapshot(challenge, snapshot, suite=suite)
     root = settings.CHALLENGES_DIR / challenge.manifest["slug"]
     if root.is_symlink():
         raise ValueError("Challenge directory is a symlink.")
@@ -71,6 +73,8 @@ def prepare_workspace(challenge, snapshot, *, queue_scope=None):
         temporary.chmod(0o755)
         project = temporary / "project"
         copy_starter(root / "starter", project)
+        if suite == "challenge" and challenge.custom_test:
+            (project / challenge.custom_test.path).unlink()
         for path, text in changes.items():
             destination = project / path
             if not destination.is_file() or not destination.resolve().is_relative_to(project):

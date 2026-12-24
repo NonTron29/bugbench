@@ -34,7 +34,10 @@ class DraftSerializer(ResetSerializer):
     files = serializers.DictField(allow_empty=False)
 
     def validate_files(self, files):
-        editable = self.context["challenge"].editable_files
+        challenge = self.context["challenge"]
+        editable = set(challenge.editable_files)
+        if challenge.custom_test:
+            editable.add(challenge.custom_test.path)
         errors = {}
         for path, content in files.items():
             if path not in editable:
@@ -48,6 +51,14 @@ class DraftSerializer(ResetSerializer):
 
 class QueueRunSerializer(RequestSerializer):
     revision = RevisionField()
+    suite = serializers.ChoiceField(choices=Run.Suite.values, default=Run.Suite.CHALLENGE)
+
+class HintSerializer(RequestSerializer):
+    level = RevisionField()
+
+
+class SolutionSerializer(RequestSerializer):
+    confirmed = serializers.BooleanField(default=False)
 
 
 class RunSerializer(serializers.ModelSerializer):
@@ -60,7 +71,7 @@ class RunSerializer(serializers.ModelSerializer):
     class Meta:
         model = Run
         fields = (
-            "id", "challenge_slug", "challenge_version", "revision", "status",
+            "id", "challenge_slug", "challenge_version", "revision", "status", "suite",
             "result", "created_at", "started_at", "finished_at", "duration_ms",
         )
         read_only_fields = fields

@@ -1,0 +1,4 @@
+{
+  "question": "Why would a test containing only published posts fail to catch the original bug?",
+  "answer": "Every row in that fixture already satisfies the publication rule. Both the original queryset and a filtered queryset would return the same rows. A draft gives the test a row the original view mistakenly includes and the corrected view excludes."
+}

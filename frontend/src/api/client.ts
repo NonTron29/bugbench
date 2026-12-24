@@ -1,4 +1,4 @@
-import type { Catalog, Challenge, Run } from '../types/api'
+import type { AttemptPage, Catalog, Challenge, RevealedHints, ReviewFile, Run, RunSuite, SolutionReview, TestDefinition } from '../types/api'
 
 export class ApiError extends Error {
   constructor(public status: number, public payload?: unknown) {
@@ -36,11 +36,27 @@ const challengePath = (slug: string) => `/challenges/${encodeURIComponent(slug)}
 export const api = {
   catalog: (signal: AbortSignal) => request<Catalog>('/challenges/', { signal }),
   challenge: (slug: string, signal?: AbortSignal) => request<Challenge>(challengePath(slug), { signal }),
+  tests: (slug: string, version: number, signal: AbortSignal) =>
+    request<{ version: number; tests: TestDefinition[] }>(`${challengePath(slug)}tests/?version=${version}`, { signal }),
   run: (id: string, signal: AbortSignal) => request<Run>(`/runs/${encodeURIComponent(id)}/`, { signal }),
   save: (slug: string, base_revision: number, files: Record<string, string>) =>
     write<RevisionResponse>(`${challengePath(slug)}draft/`, 'PUT', { base_revision, files }),
   reset: (slug: string, base_revision: number) =>
     write<RevisionResponse>(`${challengePath(slug)}reset/`, 'POST', { base_revision }),
-  submit: (slug: string, revision: number) =>
-    write<Run>(`${challengePath(slug)}runs/`, 'POST', { revision }),
+  submit: (slug: string, revision: number, suite: RunSuite) =>
+    write<Run>(`${challengePath(slug)}runs/`, 'POST', { revision, suite }),
+  hints: (slug: string, signal: AbortSignal) =>
+    request<RevealedHints>(`${challengePath(slug)}hint/`, { signal }),
+  revealHint: (slug: string, level: number) =>
+    write<RevealedHints>(`${challengePath(slug)}hint/`, 'POST', { level }),
+  solution: (slug: string, confirmed: boolean) =>
+    write<SolutionReview>(`${challengePath(slug)}solution/`, 'POST', { confirmed }),
+  reflection: (slug: string, signal: AbortSignal) =>
+    request<{ answer: string }>(`${challengePath(slug)}reflection/`, { signal }),
+  starter: (slug: string, signal: AbortSignal) =>
+    request<{ files: ReviewFile[] }>(`${challengePath(slug)}starter/`, { signal }),
+  attempts: (slug: string, page: number, signal: AbortSignal) =>
+    request<AttemptPage>(`${challengePath(slug)}runs/?page=${page}`, { signal }),
+  snapshot: (id: string, signal: AbortSignal) =>
+    request<{ id: string; revision: number; files: ReviewFile[] }>(`/runs/${encodeURIComponent(id)}/snapshot/`, { signal }),
 }

@@ -18,8 +18,14 @@ def main():
         "DJANGO_SETTINGS_MODULE": "bugbench_settings",
         "HOME": "/tmp",
     }
+    suite = os.environ.get("BUGBENCH_TEST_SUITE", "challenge")
+    command = [sys.executable, "manage.py", "test", "--noinput"]
+    if suite == "custom":
+        command.append("my_tests")
+    elif suite != "challenge":
+        raise ValueError("Unknown test suite.")
     with subprocess.Popen(
-        [sys.executable, "manage.py", "test", "--noinput"],
+        command,
         env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
     ) as process:
         remaining = OUTPUT_LIMIT
@@ -46,6 +52,7 @@ def main():
         report_error = str(exc)[:256]
     print(json.dumps({
         "exit_code": exit_code,
+        "suite": suite,
         "output_truncated": truncated,
         "report": report,
         "report_error": report_error,

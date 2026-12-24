@@ -11,18 +11,17 @@ import { oneDarkHighlightStyle } from '@codemirror/theme-one-dark'
 import type { RepositoryFile } from '../../types/api'
 import type { Draft } from '../../workspace/draft'
 
-const setTrace = StateEffect.define<number | null>()
-const traceLine = StateField.define<number | null>({
-  create: () => null,
+const setTrace = StateEffect.define<number[]>()
+const traceLine = StateField.define<number[]>({
+  create: () => [],
   update(value, transaction) {
-    if (value !== null) value = transaction.changes.mapPos(value)
+    if (transaction.docChanged) value = [...new Set(value.map((position) => transaction.newDoc.lineAt(transaction.changes.mapPos(position)).from))]
     for (const effect of transaction.effects) {
       if (effect.is(setTrace)) value = effect.value
     }
     return value
   },
-  provide: (field) => EditorView.decorations.from(field, (value) => value === null
-    ? Decoration.none : Decoration.set([Decoration.line({ class: 'cm-trace-line' }).range(value)])),
+  provide: (field) => EditorView.decorations.from(field, (value) => Decoration.set(value.map((position) => Decoration.line({ class: 'cm-trace-line' }).range(position)))),
 })
 
 const theme = EditorView.theme({
@@ -40,7 +39,7 @@ const theme = EditorView.theme({
   '.cm-panels': { backgroundColor: '#161b22', color: '#e6edf3' },
 }, { dark: true })
 
-export type Jump = { path: string; line: number }
+export type Jump = { path: string; line: number; endLine?: number }
 type FileState = { state: EditorState; scroll: StateEffect<unknown>; permission: Compartment }
 export interface EditorCache {
   files: Map<string, FileState>
@@ -69,7 +68,7 @@ export function SourceEditor({ file, draft, generation, resetting, cache, jump }
 
   function remember(view: EditorView) {
     if (!active.current) return
-    const state = view.state.update({ effects: setTrace.of(null) }).state
+    const state = view.state.update({ effects: setTrace.of([]) }).state
     cache.files.set(active.current.path, { state, scroll: view.scrollSnapshot(), permission: active.current.permission })
   }
 
@@ -137,13 +136,15 @@ export function SourceEditor({ file, draft, generation, resetting, cache, jump }
     if (!view || !jump || jump.path !== file.path || cache.handledJump === jump) return
     cache.handledJump = jump
     const line = view.state.doc.line(Math.max(1, Math.min(jump.line, view.state.doc.lines)))
+    const end = Math.max(line.number, Math.min(jump.endLine ?? line.number, view.state.doc.lines))
+    const positions = Array.from({ length: end - line.number + 1 }, (_, offset) => view.state.doc.line(line.number + offset).from)
     view.dispatch({
       selection: { anchor: line.from },
-      effects: [setTrace.of(line.from), EditorView.scrollIntoView(line.from, { y: 'center' })],
+      effects: [setTrace.of(positions), EditorView.scrollIntoView(line.from, { y: 'center' })],
     })
     view.focus()
     clearTimeout(timer.current)
-    timer.current = setTimeout(() => view.dispatch({ effects: setTrace.of(null) }), 2000)
+    timer.current = setTimeout(() => view.dispatch({ effects: setTrace.of([]) }), 2000)
   }, [jump, file.path, cache])
 
   return (

@@ -48,3 +48,19 @@ dev: $(PYTHON)
 
 frontend-debugging-test:
 	BUGBENCH_BROWSER_LIVE=1 npm --prefix frontend run test:browser -- tests/debugging.spec.ts --project desktop
+
+.PHONY: frontend-learning-test
+
+frontend-learning-test:
+	BUGBENCH_LEARNING_STAGE=hints npm --prefix frontend run test:browser -- tests/learning.spec.ts --project desktop
+	BUGBENCH_LEARNING_STAGE=practice BUGBENCH_BROWSER_LIVE=1 npm --prefix frontend run test:browser -- tests/learning.spec.ts --project desktop
+
+.PHONY: frontend-explorer-test
+
+frontend-explorer-test:
+	BUGBENCH_EXPLORER=1 BUGBENCH_BROWSER_LIVE=1 npm --prefix frontend run test:browser -- tests/explorer.spec.ts --project desktop
+
+.PHONY: frontend-personal-tests
+
+frontend-personal-tests:
+	BUGBENCH_PERSONAL_TESTS=1 BUGBENCH_BROWSER_LIVE=1 npm --prefix frontend run test:browser -- tests/personal-tests.spec.ts --project desktop

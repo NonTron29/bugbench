@@ -3,13 +3,14 @@ import { api } from '../../api/client'
 import type { Challenge } from '../../types/api'
 import type { Draft, DraftSnapshot } from '../../workspace/draft'
 
-export function ResetDialog({ onClose, onConfirm }: { onClose: () => void; onConfirm: () => void }) {
+export function ResetDialog({ onClose, onConfirm, personalTests }: { onClose: () => void; onConfirm: () => void; personalTests?: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null)
   useEffect(() => { dialog.current?.showModal() }, [])
   return (
     <dialog ref={dialog} className="workspace-dialog" aria-labelledby="reset-title" onCancel={onClose}>
       <h2 id="reset-title">Reset this draft?</h2>
       <p>Saved and unsaved edits will be replaced with the starter files. Your test attempts and completion will be kept.</p>
+      {personalTests && <p>This also restores the template in <code>my_tests.py</code>.</p>}
       <div className="dialog-actions">
         <button className="button" onClick={onClose} autoFocus>Cancel</button>
         <button className="button button--primary" onClick={onConfirm}>Reset draft</button>

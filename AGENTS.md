@@ -11,7 +11,7 @@ Use this document as the implementation brief. Start with the first exercise and
 ## Scope and defaults
 
 - Build for one learner on a local machine. Start the app and runner once, then do every exercise in the browser.
-- Ship three curated repositories, each with a realistic issue, readable tests, two progressive hints, and a worked explanation.
+- Ship three curated repositories, each with a realistic issue, readable tests, three progressive hints, and a worked explanation.
 - Use real Python, Django, and SQLite. Grade behavior by running the test suite. Accept any implementation that satisfies the contract.
 - Save drafts, attempts, and completed challenges across refreshes and restarts.
 - Defer accounts, public code execution, arbitrary GitHub imports, AI tutoring, leaderboards, and payments. Keep the first release small enough to finish.
@@ -186,7 +186,9 @@ Implement all three tests. Give timestamps explicit values in the ordering test 
 
 **Hint 1** — Trace the URL to the view. Where does the view decide which rows belong in the response?
 
-**Hint 2** — Compare what `order_by()` changes with what `filter()` changes. Which field records publication status?
+**Hint 2** — Compare ordering records with restricting which records are retrieved.
+
+**Hint 3** — Investigate `QuerySet.filter()` and the `Post.is_published` field.
 
 **Review, revealed on request or after success** — The view sorted every row, including drafts. Apply `.filter(is_published=True)` before ordering. The mixed-data test catches leaks, while the ordering test prevents an empty response from passing as a fix.
 
@@ -220,7 +222,10 @@ All routes use the `/api/` prefix. Resolve challenge slugs from the curated cata
 | PUT /challenges/{slug}/draft/ | Accept base_revision and a map of changed files to text. Return the new revision or 409 on conflict. |
 | POST /challenges/{slug}/runs/ | Atomically snapshot the requested revision and return 202 with run ID. Reject stale revisions. |
 | GET /runs/{id}/ | Return status and, when complete, structured test results. |
-| POST /challenges/{slug}/hint/ | Reveal the next hint and record progress. |
+| GET /challenges/{slug}/runs/ | List current-version attempt summaries by page. |
+| GET /runs/{id}/snapshot/ | Read the submitted editable files for a matching challenge version. |
+| GET /challenges/{slug}/hint/ | Return only previously revealed hints. |
+| POST /challenges/{slug}/hint/ | Reveal the explicitly requested next level and record progress. |
 | POST /challenges/{slug}/solution/ | Record the reveal and return the explanation and reference diff. |
 | POST /challenges/{slug}/reset/ | Check base_revision and restore starter files as a new revision. |
 

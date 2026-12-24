@@ -84,7 +84,7 @@ local Django address. Django still enforces CSRF and allowed hosts.
 
 Desktop dividers support mouse and keyboard resizing. The toolbar can collapse
 and restore the sidebar and test results, and pane sizes persist in browser
-storage. Narrow screens use Issue, Files, Code, and Results tabs.
+storage. Narrow screens also move the editor and results into the workspace tab bar.
 
 ### Frontend verification
 
@@ -96,6 +96,7 @@ npx playwright install chromium
 cd ..
 make frontend-browser-test
 make frontend-debugging-test
+make frontend-explorer-test
 ```
 
 The production build also runs the strict TypeScript checker. Playwright
@@ -114,9 +115,98 @@ You can select an installed Chrome with `BUGBENCH_BROWSER_CHANNEL=chrome`.
 | `frontend/src/pages` | Library and workspace routes |
 | `frontend/src/components/ui`, `layout`, `challenges` | Shared controls, navigation and catalog presentation |
 | `frontend/src/components/workspace`, `hooks/useFileTabs.ts` | Issue, tree, CodeMirror state, pane layout and debugging console |
+| `frontend/src/components/testing` | Test lessons, fixture and request previews, and expected-versus-actual evidence |
 | `frontend/src/workspace/draft.ts`, `hooks/useDraft.ts`, `hooks/useExecution.ts` | Draft serialization, conflict recovery, navigation guard and run orchestration |
 | `frontend/src/styles`, `utils` | Tailwind tokens, layout styles, and repository-tree helpers |
 | `frontend/tests` | Test setup and live browser verification |
+
+## Investigate tests
+
+Open **Tests** before running code to read what each Django test arranges,
+does, and asserts. Fixture rows are illustrative. The live **Test Results**
+and **History** panels use values captured by Django inside Docker. **View Test
+Source** opens the real read-only Python method and highlights its source range.
+Opening it keeps the editor state for your application file.
+
+A failed equality assertion can show its recorded expected and actual values
+side by side or as a unified diff. JSON object key order is ignored in the
+comparison. List order is preserved. **Not reached** means a later straight-line
+assertion had no evidence after an earlier assertion stopped the test. For an
+older attempt, an unsupported assertion, or a discovery error, inspect the
+available message, source frames, or **Output**.
+
+`GET /api/challenges/{slug}/tests/?version=1` returns the installed version’s
+approved test definitions and AST source ranges. The version query is optional.
+Requests for another version return 404. `GET /api/runs/{id}/` keeps its existing
+contract and may add `assertions`, `duration_ms`, `error_type`, and `outcome`
+to individual records. An absent assertion array means evidence is unavailable.
+No database migration is required. Refresh the runtime with `make setup`
+to enable live assertion collection on an existing install.
+
+Run `BUGBENCH_BROWSER_CHANNEL=chrome make frontend-explorer-test` with Docker
+running to exercise the real API, worker, explorer, and history in Chrome.
+The [challenge-authoring guide](docs/challenge-authoring.md) describes the
+metadata schema, supported assertion methods, and evidence limits.
+
+### Write and run your own tests
+
+In the **Tests** tab, select **Edit my tests** to open `my_tests.py`.
+Add methods whose names start with `test_` to a Django `TestCase` class, then
+select **Run my tests**. Bugbench saves the draft first and runs that script
+inside Docker against the same revision of your application code. You can
+review the result under **History**. Passing personal tests does not unlock
+the challenge.
+
+The toolbar’s **Run Tests** action checks the locked challenge suite. Bugbench
+keeps the personal script out of that run. Both kinds of attempts preserve
+their submitted revisions. **Reset draft** restores the personal test template
+along with the exercise code and keeps attempt history.
+
+On an existing install, run `make setup` once to rebuild the Docker runtime and
+migrate stored runs. The live browser regression command is
+`BUGBENCH_BROWSER_CHANNEL=chrome make frontend-personal-tests`.
+
+## Learn from your attempts
+
+- Reveal one hint at a time in **Hints**. Previously revealed hints survive
+  refresh and have no effect on whether the challenge is solved.
+- Open **Solution** to compare starter and draft. The explanation and reference
+  become available after a pass or an explicit reveal. Use **Show Explanation**
+  in the reflection when you are ready to read the model answer.
+- Open **History** to inspect real submissions, newest first. Each attempt has
+  its own results, output, and read-only submitted source. Comparing an attempt
+  with your draft leaves editor state intact.
+- A first pass records completion. Reset restores the starter and clears the
+  current editor undo history while preserving your attempts, hints, and pass.
+
+### Learning API
+
+| Method and route | Response and access |
+| --- | --- |
+| GET `/api/challenges/{slug}/hint/` | Total hint count and revealed cards only |
+| POST `/api/challenges/{slug}/hint/` | Submit `{"level": 1}` for the next card. Repeating a level is safe. Skipping a level returns 409 |
+| POST `/api/challenges/{slug}/solution/` | Record the view and return Markdown, the reference diff and files, and reflection question. An unsolved and unrevealed challenge requires `{"confirmed": true}` |
+| GET `/api/challenges/{slug}/reflection/` | Model answer after the solution has been opened |
+| GET `/api/challenges/{slug}/starter/` | Original text of editable files for comparisons |
+| GET `/api/challenges/{slug}/runs/?page=1` | Up to ten current-version attempt summaries and page numbers |
+| GET `/api/runs/{id}/` | Status and detailed test results |
+| GET `/api/runs/{id}/snapshot/` | Submitted content restricted to editable files of the installed matching version |
+
+Challenge list and detail responses include derived attempts, successful
+attempts, most recent attempt, and best test count. Only the hint count,
+solution-view flag, and first-pass timestamp are stored as learner progress.
+The normal challenge detail carries no protected material.
+
+Challenge metadata and source stay in `challenge.json` and `starter/`.
+The `review/` directory carries the three hints, explanation, reference diff,
+and reflection. Validate it with `.venv/bin/python backend/manage.py validate_challenges`.
+See the [challenge-authoring guide](docs/challenge-authoring.md) for the
+manifest and review formats and ways to verify a new exercise.
+
+To verify the learning flow in Chrome, run
+`BUGBENCH_BROWSER_CHANNEL=chrome make frontend-learning-test`. It uses fresh
+temporary databases for the unsolved reveal flow and the real Docker
+submission flow.
 
 ## How the backend is connected
 

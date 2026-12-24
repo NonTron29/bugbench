@@ -84,11 +84,13 @@ def validate_outcome(run, outcome):
         challenge = load_challenge(run.challenge_slug)
         expected = challenge.manifest.get("expected_tests", []) if challenge else []
         ids = {test["id"] for test in tests}
-        if (
-            not challenge or challenge.manifest["version"] != run.challenge_version
-            or not expected or not set(expected) <= ids or len(ids) != len(tests) or passed != len(tests)
-        ):
-            raise ValueError("A passing result did not include all expected passing tests.")
+        has_suite = (
+            challenge and challenge.custom_test and ids and all(test_id.startswith("my_tests.") for test_id in ids)
+            if run.suite == Run.Suite.CUSTOM else expected and set(expected) <= ids
+        )
+        if (not challenge or challenge.manifest["version"] != run.challenge_version
+                or not has_suite or len(ids) != len(tests) or passed != len(tests)):
+            raise ValueError("A passing result did not include the required tests for this suite.")
     # Reject values that SQLite's JSON field cannot round-trip.
     json.dumps(outcome, allow_nan=False)
     return outcome
@@ -98,7 +100,7 @@ def execute_job(run, scope, emit):
     started = time.monotonic()
     try:
         outcome = execute_submission(
-            run.challenge_slug, run.challenge_version, run.snapshot_json, queue_scope=scope
+            run.challenge_slug, run.challenge_version, run.snapshot_json, queue_scope=scope, suite=run.suite
         )
         return validate_outcome(run, outcome)
     except Exception as exc:

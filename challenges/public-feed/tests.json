@@ -1,0 +1,74 @@
+[
+  {
+    "id": "posts.tests.PublicFeedTests.test_excludes_drafts",
+    "title": "Draft posts should be excluded from the public feed",
+    "purpose": "Check that a draft stays private even when a published post is returned alongside it.",
+    "category": "Filtering",
+    "arrange": "Create a post titled Work in progress with the default unpublished status. Create a second post titled Hello with publication enabled.",
+    "fixtures": [{
+      "title": "Post records",
+      "columns": ["Example ID", "Title", "Published"],
+      "rows": [[1, "Work in progress", false], [2, "Hello", true]]
+    }],
+    "act": {"kind": "http", "description": "Use Django’s test client to request the public feed.", "method": "GET", "path": "/api/posts/"},
+    "assertions": [
+      {"key": "status", "description": "The feed responds successfully with HTTP 200."},
+      {"key": "payload", "description": "The posts list contains only Hello with its database ID and title."},
+      {"key": "count", "description": "After checking the payload, confirm the list contains exactly one record."}
+    ],
+    "catches": "A feed that leaks a draft or drops the published post. Mixing both record types checks that the endpoint distinguishes them.",
+    "concepts": ["Regression testing", "Mixed fixtures", "JSON list equality"],
+    "related": [
+      {"label": "Post model and defaults", "file": "posts/models.py", "symbol": "Post"},
+      {"label": "Public feed view", "file": "posts/views.py", "symbol": "public_feed"}
+    ]
+  },
+  {
+    "id": "posts.tests.PublicFeedTests.test_orders_newest_first",
+    "title": "Published posts should appear newest first",
+    "purpose": "Check that the feed returns both published records in descending creation order.",
+    "category": "Ordering",
+    "arrange": "Create Newer first with a timestamp of January 2, 2025 UTC. Then create Older with a timestamp of January 1. Explicit timestamps make the order independent of timing.",
+    "fixtures": [{
+      "title": "Post records",
+      "columns": ["Example ID", "Title", "Published", "Explicit creation timestamp (UTC)"],
+      "rows": [[1, "Newer", true, "2025-01-02T00:00:00Z"], [2, "Older", true, "2025-01-01T00:00:00Z"]]
+    }],
+    "act": {"kind": "http", "description": "Use Django’s test client to request the public feed.", "method": "GET", "path": "/api/posts/"},
+    "assertions": [
+      {"key": "status", "description": "The feed responds successfully with HTTP 200."},
+      {"key": "payload", "description": "The entire JSON response contains Newer, then Older, with each post’s database ID and title."},
+      {"key": "count", "description": "After checking the payload, confirm both records are present."}
+    ],
+    "catches": "Returning nothing, dropping either required post, returning the wrong shape, or returning the posts in the wrong order.",
+    "concepts": ["Deterministic fixtures", "Ordered lists", "Positive cases"],
+    "related": [
+      {"label": "Post timestamp field", "file": "posts/models.py", "symbol": "Post"},
+      {"label": "Public feed view", "file": "posts/views.py", "symbol": "public_feed"}
+    ]
+  },
+  {
+    "id": "posts.tests.PublicFeedTests.test_only_drafts",
+    "title": "The feed should be empty when no posts are published",
+    "purpose": "Check the empty-feed behavior when the database contains records but none are published.",
+    "category": "Boundary cases",
+    "arrange": "Create First draft and Second draft. Both posts use the default unpublished status.",
+    "fixtures": [{
+      "title": "Post records",
+      "columns": ["Example ID", "Title", "Published"],
+      "rows": [[1, "First draft", false], [2, "Second draft", false]]
+    }],
+    "act": {"kind": "http", "description": "Use Django’s test client to request the public feed.", "method": "GET", "path": "/api/posts/"},
+    "assertions": [
+      {"key": "status", "description": "An empty feed still responds successfully with HTTP 200."},
+      {"key": "payload", "description": "The entire JSON response contains a posts key whose value is an empty list."},
+      {"key": "count", "description": "After checking the payload, confirm zero posts were returned."}
+    ],
+    "catches": "Returning any draft, or responding with an error or an unexpected JSON shape when the feed is empty.",
+    "concepts": ["Boundary cases", "Empty lists", "Success status codes"],
+    "related": [
+      {"label": "Post model and defaults", "file": "posts/models.py", "symbol": "Post"},
+      {"label": "Public feed view", "file": "posts/views.py", "symbol": "public_feed"}
+    ]
+  }
+]

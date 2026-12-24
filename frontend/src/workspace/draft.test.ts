@@ -109,7 +109,7 @@ describe('revisioned draft', () => {
     const attempt = draft.submit()
     expect(await draft.submit()).toBeNull()
     await vi.advanceTimersByTimeAsync(0)
-    expect(submit).toHaveBeenCalledExactlyOnceWith(starter.slug, 1)
+    expect(submit).toHaveBeenCalledExactlyOnceWith(starter.slug, 1, 'challenge')
     draft.edit(path, 'newer')
     waiting.resolve(queued(1))
     expect(await attempt).toMatchObject({ revision: 1 })

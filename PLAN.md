@@ -149,20 +149,55 @@ The responsive Chrome regression passed at 1440×900, 1280×800, 1024×768 and 3
 
 **Depends on** a working browser session.
 
-- [ ] Add hint and solution POST endpoints. Persist hint count and solution reveal. Return only revealed help until a pass or explicit solution request.
-- [ ] Show one hint per click, then support review with root cause, reference diff, regression coverage and reflection. Offer Next challenge when available.
-- [ ] Confirm reset, coordinate pending saves and restore starter text as a new revision using base_revision. Preserve attempts and completion.
-- [ ] Show difficulty, skill, time, Start/Resume/Review and solved count from the catalog. Extend browser coverage through review and reset.
+- [x] Add three progressively revealed hints, protected solution content, and a separately revealed reflection answer. Use the existing per-version progress row.
+- [x] Render read-only starter, draft, reference, and attempt comparisons with numbered unified and side-by-side views.
+- [x] Add paginated attempt history with submitted source fetched on demand. Retain attempts and completion across reset.
+- [x] Derive library attempt counts, successful submissions, and best result from stored runs. Offer first-completion review and a next-challenge link when available.
+- [x] Validate the catalog and review content and document the authoring workflow.
 
-**Accept when** a reveal changes neither draft nor completion, two tabs cannot silently overwrite work, and a pass survives reset and restart. The learner can explain that sorting retained drafts and why published-only fixtures missed the leak. This completes the first deliverable.
+**Verified.** 30 frontend tests and the strict TypeScript production build passed. All 56 backend tests passed with Docker enabled, as did the separate-process backend verification. Django reported no migration changes. The learning Chrome suite passed all nine scenarios using temporary databases, including 1/3 tests for the original starter and 3/3 after the fix. The existing live debugging flow and four responsive navigation projects passed again. Desktop and 390px mobile screenshots were inspected.
+
+Viewing learning content preserved the draft and attempts. Reset preserved earned completion, and historical source stayed read-only. The current catalog shows 1 of 1 solved after a verified pass. History is scoped to the installed challenge version. Source comparison switches to unified mode on narrow screens.
 
 ### 5. Expand and verify a fresh checkout
 
+#### 5A. Teach learners to inspect tests and evidence
+
 **Depends on** milestone 4 passing end to end.
+
+- [x] Add validated descriptions for the three public-feed tests and expose their approved source ranges through the versioned test metadata API.
+- [x] Add a Tests tab with Arrange, Act, Assert, illustrative fixtures, request previews, and read-only source jumps.
+- [x] Capture opt-in, bounded assertion evidence inside the existing Django runner. Preserve original grades and show details for historical attempts with legacy fallback.
+- [x] Compare recorded expected and actual values, explain common failures, and distinguish observed assertions from later assertions that were not reached.
+- [x] Verify the real explorer workflow on desktop and mobile along with the existing backend and frontend regressions.
+
+**Verified.** 64 backend tests passed with Docker enabled, 36 frontend tests
+passed, and the strict TypeScript production build succeeded. Catalog validation
+passed and Django reported no migration changes. The starter passed 1/3, the
+reference passed 3/3, and the always-empty response passed 1/3.
+
+The live Chrome explorer suite used a temporary database and verified all three
+descriptions before a run, read-only source range and cursor preservation,
+fixture and request previews, both recorded starter mismatches, unexecuted
+assertions, a passing edit, syntax-error fallback, and reviewing history without
+changing the draft. The comparison stacked at 390px. Desktop and mobile
+screenshots were inspected. The live debugging and learning regressions and all
+four responsive navigation projects passed.
+
+**Remaining limits.** Assertion evidence is optional and bounded. Legacy runs
+and discovery failures can still be investigated through their messages and
+output. Source maps apply to the installed challenge version. The worker reports
+test outcomes after execution, so the explorer shows individual tests as pending
+during an active run. The current local sandbox has no confidential grading
+suite.
+
+#### 5B. Expand the challenge curriculum
+
+**Depends on** 5A passing end to end.
 
 - [ ] Add missing-book. Test valid ID with exact book data, unknown numeric ID and malformed URL. Explain the difference between URL matching and object lookup.
 - [ ] Add order-queries. Check exact ordered JSON and one query for one and twenty distinct customers. Create fixtures outside the measured block and avoid unrelated middleware. Explain the join produced by select_related().
-- [ ] Give each exercise a versioned manifest, readable starter, two hints, review diff, explanation and reflection. Run every starter and reference through the same worker.
+- [ ] Give each exercise a versioned manifest, readable starter, three hints, review diff, explanation and reflection. Run every starter and reference through the same worker.
 - [ ] Provide make setup for dependencies, migrations and image build, and make dev for Vite, Django and one worker with coordinated shutdown. Document prerequisites, stop and restart, test commands, adding a fourth challenge and the trusted-local execution boundary in README.md.
 
 **Accept when** only the unknown numeric ID breaks the book starter and the order starter issues 2 and 21 queries respectively. All references pass. From a clean checkout, run the documented commands, complete all three challenges in the browser and verify progress after restart. Run API, worker, challenge and first-session browser tests. Confirm all challenges are accessible from the start.

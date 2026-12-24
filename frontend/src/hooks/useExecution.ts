@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { ApiError } from '../api/client'
-import type { Challenge, Run } from '../types/api'
+import type { Challenge, Run, RunSuite } from '../types/api'
 import type { Draft } from '../workspace/draft'
 import { isActiveRun, useRun } from './queries'
 
@@ -21,11 +21,12 @@ export function useExecution(challenge: Challenge, draft: Draft) {
     const run = query.data
     if (!run || isActiveRun(run) || handled.current === run.id) return
     handled.current = run.id
+    void client.invalidateQueries({ queryKey: ['attempts', challenge.slug] })
     void client.invalidateQueries({ queryKey: ['catalog'] })
     void client.invalidateQueries({ queryKey: ['challenge', challenge.slug] })
   }, [challenge.slug, client, query.data])
 
-  async function start(showResults: () => void) {
+  async function start(showResults: () => void, suite: RunSuite = 'challenge') {
     if (lock.current || draft.snapshot().resetting) return
     const current = latestId.current
     if (current) {
@@ -37,11 +38,12 @@ export function useExecution(challenge: Challenge, draft: Draft) {
     setSubmitting(true)
     setError(undefined)
     try {
-      const run = await draft.submit()
+      const run = await draft.submit(suite)
       if (!run) return
       latestId.current = run.id
       client.setQueryData(['run', run.id], run)
       setRunId(run.id)
+      void client.invalidateQueries({ queryKey: ['attempts', challenge.slug] })
       showResults()
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : 'Could not queue tests.')

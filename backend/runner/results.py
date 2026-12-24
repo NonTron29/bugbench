@@ -1,6 +1,7 @@
 """Turn the container's bounded output into an execution result."""
 
 import json
+import math
 import re
 
 from .container import OUTPUT_LIMIT
@@ -29,6 +30,36 @@ def result(status, *, tests=(), output="", output_truncated=False, message=None,
     }
 
 
+def parse_assertions(entries, test_id):
+    if not isinstance(entries, list):
+        return []
+    parts = test_id.split(".")
+    expected_file = "/".join(parts[:-2]) + ".py"
+    clean = []
+    for entry in entries[:12]:
+        if not isinstance(entry, dict):
+            continue
+        key, kind, status, line = (entry.get(name) for name in ("key", "type", "status", "line"))
+        if (not isinstance(key, str) or not re.fullmatch(r"[a-z][a-z0-9_-]{0,79}", key)
+                or not isinstance(kind, str) or not re.fullmatch(r"assert[A-Za-z]{1,40}", kind)
+                or status not in ("passed", "failed", "error") or type(line) is not int or line < 1
+                or entry.get("file") != expected_file or not all(part.isidentifier() for part in parts)):
+            continue
+        item = {"key": key, "type": kind, "status": status, "line": line, "file": expected_file}
+        if isinstance(entry.get("message"), str):
+            item["message"] = entry["message"][:512].encode("utf-8", errors="replace").decode("utf-8")
+        for name in ("expected", "actual"):
+            try:
+                if name in entry:
+                    encoded = json.dumps(entry[name], allow_nan=False, ensure_ascii=False).encode("utf-8")
+                    if len(encoded) <= 1024:
+                        item[name] = entry[name]
+            except (ValueError, TypeError, RecursionError):
+                continue
+        clean.append(item)
+    return clean
+
+
 def parse_tests(records):
     if not isinstance(records, list):
         raise ValueError("Malformed test records.")
@@ -40,11 +71,18 @@ def parse_tests(records):
         status = record.get("status")
         if not isinstance(test_id, str) or not test_id or status not in TEST_STATUSES:
             raise ValueError("Malformed test identity or status.")
-        tests.append({**record, "name": test_id.rsplit(".", 1)[-1]})
+        test = {key: value for key, value in record.items() if key not in ("assertions", "duration_ms")}
+        evidence = parse_assertions(record.get("assertions"), test_id)
+        if evidence:
+            test["assertions"] = evidence
+        duration = record.get("duration_ms")
+        if type(duration) in (int, float) and 0 <= duration <= 15_000 and math.isfinite(duration):
+            test["duration_ms"] = duration
+        tests.append({**test, "name": test_id.rsplit(".", 1)[-1]})
     return tests
 
 
-def parse_result(process, expected_tests):
+def parse_result(process, expected_tests, *, suite="challenge"):
     output = output_text(process.stderr)
     details = {"output": output, "output_truncated": process.stderr_truncated}
     if process.timed_out:
@@ -57,6 +95,8 @@ def parse_result(process, expected_tests):
         if not isinstance(payload, dict) or type(payload.get("exit_code")) is not int:
             raise ValueError("Invalid process status.")
         details["output_truncated"] |= payload.get("output_truncated") is True
+        if suite == "custom" and payload.get("suite") != "custom":
+            return result("error", message="The Docker runtime must be rebuilt to run personal tests. Run make setup.", **details)
         report = payload.get("report")
         if payload.get("report_error"):
             raise ValueError("The runtime could not read the test report.")
@@ -68,11 +108,16 @@ def parse_result(process, expected_tests):
 
     # Keep observed results even when Django aborts discovery or runs a partial suite.
     identities = [test["id"] for test in tests]
-    missing = sorted(set(expected_tests) - set(identities))
+    custom = suite == "custom"
+    missing = [] if custom else sorted(set(expected_tests) - set(identities))
+    has_suite = (
+        bool(identities) and all(test_id.startswith("my_tests.") for test_id in identities)
+        if custom else bool(expected_tests)
+    )
     complete = (
         report is not None
         and report.get("complete") is True
-        and bool(expected_tests)
+        and has_suite
         and not missing
         and len(identities) == len(set(identities))
     )
@@ -84,6 +129,10 @@ def parse_result(process, expected_tests):
     if isinstance(issue, dict):
         message = issue.get("message")
         frames = issue.get("frames") or frames
+    elif custom and not identities and payload["exit_code"] == 0:
+        message = "No personal tests were found. Add a test_ method to a TestCase in my_tests.py."
+    elif custom and not has_suite:
+        message = "The run did not report a complete suite from my_tests.py."
     elif missing:
         message = "Expected tests did not report results: " + ", ".join(missing)
     elif not complete:

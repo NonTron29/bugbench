@@ -70,7 +70,7 @@ class DockerError(RuntimeError):
     pass
 
 
-def create_command(name, project, settings_module, *, queue_scope=None):
+def create_command(name, project, settings_module, *, queue_scope=None, suite="challenge"):
     labels = ["--label", LABEL]
     if queue_scope:
         labels += ["--label", f"{QUEUE_LABEL}={queue_scope}"]
@@ -84,6 +84,7 @@ def create_command(name, project, settings_module, *, queue_scope=None):
         "--log-driver", "none",
         "--mount", f"type=bind,source={project},target=/workspace,readonly",
         "--env", f"BUGBENCH_PROJECT_SETTINGS={settings_module}",
+        "--env", f"BUGBENCH_TEST_SUITE={suite}",
         IMAGE, "python", "/opt/bugbench/execute_tests.py",
     ]
 
@@ -98,11 +99,11 @@ def remove_container(name):
         raise DockerError(f"Docker cleanup failed for {name}: {docker_detail(result) or 'no response'}")
 
 
-def execute_container(project, settings_module, *, queue_scope=None):
+def execute_container(project, settings_module, *, queue_scope=None, suite="challenge"):
     name = f"bugbench-{uuid.uuid4().hex}"
     try:
         created = capture(
-            create_command(name, project, settings_module, queue_scope=queue_scope), 10, 1024, 4096
+            create_command(name, project, settings_module, queue_scope=queue_scope, suite=suite), 10, 1024, 4096
         )
         if created.returncode != 0:
             raise DockerError(f"Docker could not create the container: {docker_detail(created) or 'no response'}")

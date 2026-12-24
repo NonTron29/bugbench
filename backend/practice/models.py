@@ -33,9 +33,14 @@ class Run(ChallengeState):
         TIMED_OUT = "timed_out", "Timed out"
         ERROR = "error", "Error"
 
+    class Suite(models.TextChoices):
+        CHALLENGE = "challenge", "Challenge tests"
+        CUSTOM = "custom", "My tests"
+
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     revision = models.PositiveBigIntegerField()
     snapshot_json = models.JSONField(editable=False)
+    suite = models.CharField(max_length=9, choices=Suite, default=Suite.CHALLENGE)
     status = models.CharField(max_length=10, choices=Status, default=Status.QUEUED)
     result_json = models.JSONField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)

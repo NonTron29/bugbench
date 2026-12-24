@@ -53,6 +53,40 @@ class DockerExecutionTests(SimpleTestCase):
         failure = by_name["test_excludes_drafts"]
         self.assertIn("AssertionError", failure["message"])
         self.assertIn("posts/tests.py", [frame["file"] for frame in failure["frames"]])
+        self.assertGreaterEqual(failure["duration_ms"], 0)
+        status, payload = failure["assertions"]
+        self.assertEqual((status["key"], status["status"], status["actual"]), ("status", "passed", 200))
+        self.assertEqual((payload["key"], payload["status"]), ("payload", "failed"))
+        self.assertEqual([item["title"] for item in payload["expected"]], ["Hello"])
+        self.assertEqual({item["title"] for item in payload["actual"]}, {"Hello", "Work in progress"})
+        self.assertEqual([entry["key"] for entry in by_name["test_orders_newest_first"]["assertions"]],
+                         ["status", "payload", "count"])
+
+    def test_personal_suite_runs_in_docker_independently_of_the_challenge_suite(self):
+        text = (
+            "from django.test import TestCase\n"
+            "class MyTests(TestCase):\n"
+            "    def test_feed_is_reachable(self):\n"
+            "        self.assertEqual(self.client.get('/api/posts/').status_code, 200)\n"
+        )
+        own = execute_submission("public-feed", 1, {"my_tests.py": text}, suite="custom")
+        self.assertEqual(own["status"], "passed", own)
+        self.assertEqual(own["summary"], {"total": 1, "passed": 1, "failed": 0})
+        self.assertEqual([test["id"] for test in own["tests"]], ["my_tests.MyTests.test_feed_is_reachable"])
+        failing = execute_submission("public-feed", 1, {"my_tests.py": text.replace(", 200)", ", 404)")},
+                                     suite="custom")
+        self.assertEqual(failing["status"], "failed", failing)
+        self.assertIn({"file": "my_tests.py", "line": 4}, failing["tests"][0]["frames"])
+        invalid = execute_submission("public-feed", 1, {"my_tests.py": "def broken(\n"}, suite="custom")
+        self.assertEqual(invalid["status"], "failed", invalid)
+        self.assertIn("SyntaxError", invalid["output"])
+        self.assert_summary(execute_submission("public-feed", 1, {}), "failed", 1)
+
+    def test_personal_suite_explains_when_no_tests_were_discovered(self):
+        outcome = execute_submission("public-feed", 1, {}, suite="custom")
+        self.assertEqual(outcome["status"], "failed", outcome)
+        self.assertIn("No personal tests were found", outcome["message"])
+        self.assertEqual(outcome["summary"]["total"], 0)
 
     def test_reference(self):
         self.assert_summary(self.run_view(self.reference), "passed", 3)
@@ -81,6 +115,7 @@ class DockerExecutionTests(SimpleTestCase):
         outcome = self.run_view("def broken(\n")
         self.assertEqual(outcome["status"], "failed", outcome)
         self.assertIn("SyntaxError", outcome["output"])
+        self.assertFalse(any(case.get("assertions") for case in outcome["tests"]))
         frames = outcome["frames"] + [frame for case in outcome["tests"] for frame in case.get("frames", [])]
         self.assertIn({"file": "posts/views.py", "line": 1}, frames)
 
@@ -89,6 +124,8 @@ class DockerExecutionTests(SimpleTestCase):
         self.assert_summary(outcome, "failed", 0)
         for case in outcome["tests"]:
             self.assertIn("RuntimeError: fixture exception", case["message"])
+            self.assertEqual(case["outcome"], "error")
+            self.assertFalse(case.get("assertions"))
             self.assertIn({"file": "posts/views.py", "line": 2}, case["frames"])
 
     def test_timeout_cleans_up_and_next_attempt_passes(self):
@@ -103,4 +140,5 @@ class DockerExecutionTests(SimpleTestCase):
         outcome = self.run_view('print("x" * 200000)\n' + self.reference)
         self.assert_summary(outcome, "passed", 3)
         self.assertTrue(outcome["output_truncated"])
+        self.assertTrue(all(case.get("assertions") for case in outcome["tests"]))
         self.assertEqual(len(outcome["output"].encode("utf-8")), OUTPUT_LIMIT)

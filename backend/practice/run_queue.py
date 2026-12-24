@@ -57,7 +57,7 @@ def finish_run(run, outcome):
     updated = Run.objects.filter(pk=run.pk, status=Run.Status.RUNNING).update(
         status=status, result_json=outcome, finished_at=finished_at
     )
-    if updated and status == Run.Status.PASSED:
+    if updated and status == Run.Status.PASSED and run.suite == Run.Suite.CHALLENGE:
         progress, _ = Progress.objects.get_or_create(
             challenge_slug=run.challenge_slug, challenge_version=run.challenge_version
         )
