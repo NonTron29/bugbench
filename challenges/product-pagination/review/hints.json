@@ -1,0 +1,17 @@
+[
+  {
+    "level": 1,
+    "title": "Follow the request",
+    "text": "Trace the page parameter into the two slice boundaries."
+  },
+  {
+    "level": 2,
+    "title": "Recall the Django behavior",
+    "text": "A one-based page number needs a zero-based offset."
+  },
+  {
+    "level": 3,
+    "title": "Narrow the correction",
+    "text": "Derive how many complete pages precede the requested page and multiply by the full page size."
+  }
+]

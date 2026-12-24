@@ -195,9 +195,24 @@ suite.
 
 **Depends on** 5A passing end to end.
 
-- [ ] Add missing-book. Test valid ID with exact book data, unknown numeric ID and malformed URL. Explain the difference between URL matching and object lookup.
-- [ ] Add order-queries. Check exact ordered JSON and one query for one and twenty distinct customers. Create fixtures outside the measured block and avoid unrelated middleware. Explain the join produced by select_related().
-- [ ] Give each exercise a versioned manifest, readable starter, three hints, review diff, explanation and reflection. Run every starter and reference through the same worker.
-- [ ] Provide make setup for dependencies, migrations and image build, and make dev for Vite, Django and one worker with coordinated shutdown. Document prerequisites, stop and restart, test commands, adding a fourth challenge and the trusted-local execution boundary in README.md.
+- [x] Batch A added five Django Fundamentals exercises.
+- [x] Batch B added six REST API exercises.
+- [x] Batch C added five Databases and ORM exercises.
+- [x] Batch D added three Application Logic exercises.
+- [x] Add metadata-driven library groups, category progress, and Continue Learning.
+- [x] Validate all 20 starters, references, incorrect variants, and the private personal regression examples in Docker.
+- [x] Verify the full browser curriculum and frontend regressions.
 
-**Accept when** only the unknown numeric ID breaks the book starter and the order starter issues 2 and 21 queries respectively. All references pass. From a clean checkout, run the documented commands, complete all three challenges in the browser and verify progress after restart. Run API, worker, challenge and first-session browser tests. Confirm all challenges are accessible from the start.
+The recorded Docker results are in [curriculum-validation.md](docs/curriculum-validation.md).
+Chrome completed all 20 exercises using a temporary SQLite database and the
+real Docker worker. It opened each workspace and the Test Explorer, ran
+each starter, saved authorized reference edits, verified completion, and checked
+the next challenge. Personal tests, learning, debugging, Test Explorer, and all
+four responsive navigation projects passed. The 36 frontend tests and production
+build passed.
+
+All 70 backend tests passed with Docker enabled, including the new curriculum
+ordering and isolation checks. The separate worker regression verified syntax
+errors, timeout recovery, immutable snapshots, and abandoned container cleanup.
+The final Docker validation covered 100 isolated runs across 20 exercises and
+110 required tests.

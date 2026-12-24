@@ -1,0 +1,3 @@
+{
+  "posts/views.py": "from django.http import JsonResponse\nfrom django.shortcuts import get_object_or_404\n\nfrom .models import Profile\n\n\ndef profile(request, pk):\n    profile = get_object_or_404(Profile, pk=pk)\n    if request.method == \"POST\":\n        profile.name = request.POST[\"name\"]\n        Profile.objects.update(name=profile.name)\n    return JsonResponse({\"name\": profile.name, \"email\": profile.email})\n"
+}

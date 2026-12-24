@@ -1,0 +1,99 @@
+[
+  {
+    "id": "posts.tests.BehaviorTests.test_saved",
+    "title": "A name change survives a second request",
+    "purpose": "A new request observes the saved name.",
+    "arrange": "Create one profile with its original name.",
+    "act": {
+      "kind": "http",
+      "description": "Send POST /api/profiles/1/ with the Django test client.",
+      "method": "POST",
+      "path": "/api/profiles/1/",
+      "body": {
+        "name": "Ada L."
+      }
+    },
+    "assertions": [
+      {
+        "key": "name",
+        "description": "A new request observes the saved name."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. A new request observes the saved name.",
+    "concepts": [
+      "Model persistence"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_other",
+    "title": "Updating one profile leaves other profiles alone",
+    "purpose": "The second profile retains its own name.",
+    "arrange": "Create two profiles.",
+    "act": {
+      "kind": "http",
+      "description": "Send POST /api/profiles/1/ with the Django test client.",
+      "method": "POST",
+      "path": "/api/profiles/1/",
+      "body": {
+        "name": "Ada L."
+      }
+    },
+    "assertions": [
+      {
+        "key": "other",
+        "description": "The second profile retains its own name."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. The second profile retains its own name.",
+    "concepts": [
+      "Model persistence"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_email",
+    "title": "A name update preserves the email address",
+    "purpose": "The email column remains unchanged.",
+    "arrange": "Create one profile with an email.",
+    "act": {
+      "kind": "http",
+      "description": "Send POST /api/profiles/1/ with the Django test client.",
+      "method": "POST",
+      "path": "/api/profiles/1/",
+      "body": {
+        "name": "Ada L."
+      }
+    },
+    "assertions": [
+      {
+        "key": "email",
+        "description": "The email column remains unchanged."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. The email column remains unchanged.",
+    "concepts": [
+      "Model persistence"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_missing",
+    "title": "Reading an unknown profile returns 404",
+    "purpose": "An unknown profile ID returns 404.",
+    "arrange": "Start with an empty profile table.",
+    "act": {
+      "kind": "http",
+      "description": "Send GET /api/profiles/99/ with the Django test client.",
+      "method": "GET",
+      "path": "/api/profiles/99/"
+    },
+    "assertions": [
+      {
+        "key": "status",
+        "description": "An unknown profile ID returns 404."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. An unknown profile ID returns 404.",
+    "concepts": [
+      "Model persistence"
+    ]
+  }
+]

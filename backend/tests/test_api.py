@@ -6,7 +6,7 @@ from django.urls import reverse
 from django.utils import timezone
 from rest_framework.test import APIClient, APITestCase
 
-from practice.challenges import ChallengeFile, load_challenge
+from practice.challenges import ChallengeFile, list_challenges, load_challenge
 from practice.drafts import MAX_DRAFT_BYTES
 from practice.models import Draft, Progress, Run
 
@@ -38,9 +38,9 @@ class PracticeAPITests(APITestCase):
     def test_library_includes_initial_metadata_and_progress(self):
         response = self.client.get(self.library)
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.data["total"], 1)
+        self.assertEqual(response.data["total"], len(list_challenges()))
         self.assertEqual(response.data["solved"], 0)
-        entry = response.data["challenges"][0]
+        entry = next(item for item in response.data["challenges"] if item["slug"] == self.slug)
         self.assertEqual(entry["slug"], self.slug)
         self.assertEqual(entry["title"], self.challenge.manifest["title"])
         self.assertEqual(entry["action"], "Start")

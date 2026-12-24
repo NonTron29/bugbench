@@ -1,0 +1,142 @@
+[
+  {
+    "id": "posts.tests.BehaviorTests.test_create",
+    "title": "Creation returns 201 and persists the record",
+    "purpose": "One new row is stored.",
+    "arrange": "Start with an empty product catalog.",
+    "act": {
+      "kind": "http",
+      "description": "Send POST /api/products/ with the Django test client.",
+      "method": "POST",
+      "path": "/api/products/",
+      "body": {
+        "name": "Lamp"
+      }
+    },
+    "assertions": [
+      {
+        "key": "status",
+        "description": "The endpoint returns HTTP 201."
+      },
+      {
+        "key": "payload",
+        "description": "One new row is stored."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. One new row is stored.",
+    "concepts": [
+      "REST status conventions"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_update",
+    "title": "An update returns 200 and saves the new name",
+    "purpose": "The existing product is updated.",
+    "arrange": "Create a lamp.",
+    "act": {
+      "kind": "http",
+      "description": "Send PUT /api/products/1/ with the Django test client.",
+      "method": "PUT",
+      "path": "/api/products/1/",
+      "body": "name=Desk",
+      "headers": {
+        "Content-Type": "application/x-www-form-urlencoded"
+      }
+    },
+    "assertions": [
+      {
+        "key": "status",
+        "description": "The endpoint returns HTTP 200."
+      },
+      {
+        "key": "payload",
+        "description": "The existing product is updated."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. The existing product is updated.",
+    "concepts": [
+      "REST status conventions"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_delete",
+    "title": "Deletion returns 204 and clears the row",
+    "purpose": "The product row is gone.",
+    "arrange": "Create a product to delete.",
+    "act": {
+      "kind": "http",
+      "description": "Send DELETE /api/products/1/ with the Django test client.",
+      "method": "DELETE",
+      "path": "/api/products/1/"
+    },
+    "assertions": [
+      {
+        "key": "status",
+        "description": "The endpoint returns HTTP 204."
+      },
+      {
+        "key": "body",
+        "description": "A deletion response has no body."
+      },
+      {
+        "key": "rows",
+        "description": "The product row is gone."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. The product row is gone.",
+    "concepts": [
+      "REST status conventions"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_validation",
+    "title": "A blank name returns 400 and creates nothing",
+    "purpose": "No invalid product is created.",
+    "arrange": "Submit whitespace as the name.",
+    "act": {
+      "kind": "http",
+      "description": "Send POST /api/products/ with the Django test client.",
+      "method": "POST",
+      "path": "/api/products/",
+      "body": {
+        "name": " "
+      }
+    },
+    "assertions": [
+      {
+        "key": "status",
+        "description": "The endpoint returns HTTP 400."
+      },
+      {
+        "key": "payload",
+        "description": "No invalid product is created."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. No invalid product is created.",
+    "concepts": [
+      "REST status conventions"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_missing",
+    "title": "A missing product returns 404",
+    "purpose": "The endpoint returns HTTP 404.",
+    "arrange": "Keep the catalog empty.",
+    "act": {
+      "kind": "http",
+      "description": "Send GET /api/products/99/ with the Django test client.",
+      "method": "GET",
+      "path": "/api/products/99/"
+    },
+    "assertions": [
+      {
+        "key": "status",
+        "description": "The endpoint returns HTTP 404."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. The endpoint returns HTTP 404.",
+    "concepts": [
+      "REST status conventions"
+    ]
+  }
+]

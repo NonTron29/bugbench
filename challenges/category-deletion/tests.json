@@ -1,0 +1,142 @@
+[
+  {
+    "id": "posts.tests.BehaviorTests.test_retains",
+    "title": "A product survives category deletion",
+    "purpose": "The product remains in inventory.",
+    "arrange": "Create two categories with a product each.",
+    "act": {
+      "kind": "http",
+      "description": "Send DELETE /api/categories/1/ with the Django test client.",
+      "method": "DELETE",
+      "path": "/api/categories/1/"
+    },
+    "assertions": [
+      {
+        "key": "status",
+        "description": "The endpoint returns HTTP 204."
+      },
+      {
+        "key": "payload",
+        "description": "The product remains in inventory."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. The product remains in inventory.",
+    "concepts": [
+      "Foreign-key deletion policies"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_clears",
+    "title": "The old category assignment is cleared",
+    "purpose": "The product has a null category.",
+    "arrange": "Create a product assigned to Seasonal.",
+    "act": {
+      "kind": "http",
+      "description": "Send DELETE /api/categories/1/ with the Django test client.",
+      "method": "DELETE",
+      "path": "/api/categories/1/"
+    },
+    "assertions": [
+      {
+        "key": "payload",
+        "description": "The product has a null category."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. The product has a null category.",
+    "concepts": [
+      "Foreign-key deletion policies"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_removes",
+    "title": "The requested category is removed",
+    "purpose": "Only the other category remains.",
+    "arrange": "Create Seasonal and Everyday as distinct categories.",
+    "act": {
+      "kind": "http",
+      "description": "Send DELETE /api/categories/1/ with the Django test client.",
+      "method": "DELETE",
+      "path": "/api/categories/1/"
+    },
+    "assertions": [
+      {
+        "key": "payload",
+        "description": "Only the other category remains."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. Only the other category remains.",
+    "concepts": [
+      "Foreign-key deletion policies"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_other",
+    "title": "Unrelated product assignments survive",
+    "purpose": "The mug retains its Everyday category.",
+    "arrange": "Give each category its own product.",
+    "act": {
+      "kind": "http",
+      "description": "Send DELETE /api/categories/1/ with the Django test client.",
+      "method": "DELETE",
+      "path": "/api/categories/1/"
+    },
+    "assertions": [
+      {
+        "key": "payload",
+        "description": "The mug retains its Everyday category."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. The mug retains its Everyday category.",
+    "concepts": [
+      "Foreign-key deletion policies"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_missing",
+    "title": "An unknown category returns HTTP 404",
+    "purpose": "The endpoint returns HTTP 404.",
+    "arrange": "Create only the two existing categories.",
+    "act": {
+      "kind": "http",
+      "description": "Send DELETE /api/categories/99/ with the Django test client.",
+      "method": "DELETE",
+      "path": "/api/categories/99/"
+    },
+    "assertions": [
+      {
+        "key": "status",
+        "description": "The endpoint returns HTTP 404."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. The endpoint returns HTTP 404.",
+    "concepts": [
+      "Foreign-key deletion policies"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_get",
+    "title": "GET does not delete anything",
+    "purpose": "Both categories remain.",
+    "arrange": "Create the product and category fixtures.",
+    "act": {
+      "kind": "http",
+      "description": "Send GET /api/categories/1/ with the Django test client.",
+      "method": "GET",
+      "path": "/api/categories/1/"
+    },
+    "assertions": [
+      {
+        "key": "status",
+        "description": "The endpoint returns HTTP 405."
+      },
+      {
+        "key": "payload",
+        "description": "Both categories remain."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. Both categories remain.",
+    "concepts": [
+      "Foreign-key deletion policies"
+    ]
+  }
+]

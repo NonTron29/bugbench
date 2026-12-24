@@ -1,0 +1,4 @@
+{
+  "question": "Why do status assertions matter when the database change is already correct?",
+  "answer": "Clients depend on the HTTP contract to decide whether to retry, show validation, or consume a response body."
+}

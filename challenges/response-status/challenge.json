@@ -1,0 +1,81 @@
+{
+  "slug": "response-status",
+  "version": 1,
+  "order": 12,
+  "title": "Product writes return misleading HTTP statuses",
+  "difficulty": "Easy",
+  "category": "REST APIs",
+  "tags": [
+    "REST status conventions"
+  ],
+  "skill": "REST status conventions",
+  "estimated_minutes": 15,
+  "report": "A partner integration treats every response as a successful update because create, delete, and validation report the same status.",
+  "actual_behavior": "The API responds with 200 even when a product is created, deleted, or rejected.",
+  "expected_behavior": "Create returns 201, update returns 200, delete returns 204 without a body, and validation failure returns 400.",
+  "reproduction_steps": [
+    "Start with an empty product catalog.",
+    "Send POST /api/products/.",
+    "Compare the result with this requirement. Create returns 201, update returns 200, delete returns 204 without a body, and validation failure returns 400."
+  ],
+  "learning_objectives": [
+    "REST status conventions"
+  ],
+  "acceptance_criteria": [
+    "Creation returns 201 and persists the record",
+    "An update returns 200 and saves the new name",
+    "Deletion returns 204 and clears the row",
+    "A blank name returns 400 and creates nothing",
+    "A missing product returns 404"
+  ],
+  "files": [
+    {
+      "path": "manage.py",
+      "editable": false
+    },
+    {
+      "path": "blog/settings.py",
+      "editable": false
+    },
+    {
+      "path": "blog/urls.py",
+      "editable": false
+    },
+    {
+      "path": "posts/models.py",
+      "editable": false
+    },
+    {
+      "path": "posts/urls.py",
+      "editable": false
+    },
+    {
+      "path": "posts/views.py",
+      "editable": true
+    },
+    {
+      "path": "posts/tests.py",
+      "editable": false
+    },
+    {
+      "path": "posts/assertions.py",
+      "editable": false
+    },
+    {
+      "path": "posts/migrations/0001_initial.py",
+      "editable": false
+    },
+    {
+      "path": "my_tests.py",
+      "editable": true,
+      "custom_test": true
+    }
+  ],
+  "expected_tests": [
+    "posts.tests.BehaviorTests.test_create",
+    "posts.tests.BehaviorTests.test_update",
+    "posts.tests.BehaviorTests.test_delete",
+    "posts.tests.BehaviorTests.test_validation",
+    "posts.tests.BehaviorTests.test_missing"
+  ]
+}

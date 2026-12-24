@@ -1,0 +1,4 @@
+{
+  "question": "Why check both a mixed order and a multi-unit single line?",
+  "answer": "They distinguish a calculation per line from accumulation across lines."
+}

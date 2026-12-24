@@ -1,0 +1,90 @@
+[
+  {
+    "id": "posts.tests.BehaviorTests.test_chronological",
+    "title": "Events with distinct times sort earliest first",
+    "purpose": "Ordering uses the start time independently of record ID.",
+    "arrange": "Create the late event with the lower ID, followed by an early event.",
+    "act": {
+      "kind": "http",
+      "description": "Send GET /api/events/ with the Django test client.",
+      "method": "GET",
+      "path": "/api/events/"
+    },
+    "assertions": [
+      {
+        "key": "order",
+        "description": "Ordering uses the start time independently of record ID."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. Ordering uses the start time independently of record ID.",
+    "concepts": [
+      "Deterministic timestamp ordering"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_ties",
+    "title": "Equal start times have deterministic ID order",
+    "purpose": "The lower ID comes first when timestamps tie.",
+    "arrange": "Create two events at the same timestamp with IDs entered in reverse order.",
+    "act": {
+      "kind": "http",
+      "description": "Send GET /api/events/ with the Django test client.",
+      "method": "GET",
+      "path": "/api/events/"
+    },
+    "assertions": [
+      {
+        "key": "order",
+        "description": "The lower ID comes first when timestamps tie."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. The lower ID comes first when timestamps tie.",
+    "concepts": [
+      "Deterministic timestamp ordering"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_single",
+    "title": "One event is still returned",
+    "purpose": "The only event is present.",
+    "arrange": "Create one timed event.",
+    "act": {
+      "kind": "http",
+      "description": "Send GET /api/events/ with the Django test client.",
+      "method": "GET",
+      "path": "/api/events/"
+    },
+    "assertions": [
+      {
+        "key": "events",
+        "description": "The only event is present."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. The only event is present.",
+    "concepts": [
+      "Deterministic timestamp ordering"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_empty",
+    "title": "An empty calendar returns an empty list",
+    "purpose": "The JSON shape is stable for an empty calendar.",
+    "arrange": "Keep the events table empty.",
+    "act": {
+      "kind": "http",
+      "description": "Send GET /api/events/ with the Django test client.",
+      "method": "GET",
+      "path": "/api/events/"
+    },
+    "assertions": [
+      {
+        "key": "events",
+        "description": "The JSON shape is stable for an empty calendar."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. The JSON shape is stable for an empty calendar.",
+    "concepts": [
+      "Deterministic timestamp ordering"
+    ]
+  }
+]

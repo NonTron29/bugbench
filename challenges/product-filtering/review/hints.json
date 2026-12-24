@@ -1,0 +1,17 @@
+[
+  {
+    "level": 1,
+    "title": "Follow the request",
+    "text": "Compare which queryset each branch uses as its starting point."
+  },
+  {
+    "level": 2,
+    "title": "Recall the Django behavior",
+    "text": "Successive filter calls return new querysets and preserve earlier criteria."
+  },
+  {
+    "level": 3,
+    "title": "Narrow the correction",
+    "text": "Add the price condition to the selection already built by the earlier branches."
+  }
+]

@@ -36,7 +36,8 @@ test('browser edit, run, debug, recover, and resolve a conflict with the real wo
   test.skip(info.project.name !== 'desktop' || process.env.BUGBENCH_BROWSER_LIVE !== '1', 'Opt-in real Docker workflow')
   test.setTimeout(75_000)
   await page.goto('/')
-  await page.getByRole('link', { name: 'Start', exact: true }).click()
+  const { total } = await (await page.request.get("/api/challenges/")).json() as { total: number }
+  await page.getByRole('link', { name: 'Start', exact: true }).first().click()
   await expect(editor(page)).toBeVisible()
   const starter = await current(page)
   expect(starter).toContain('Post.objects.order_by(')
@@ -79,7 +80,7 @@ test('browser edit, run, debug, recover, and resolve a conflict with the real wo
     await expect(page.getByText('Challenge completed', { exact: false })).toBeVisible()
     await page.screenshot({ path: info.outputPath('passing.png') })
     await page.getByRole('link', { name: 'Challenges', exact: true }).click()
-    await expect(page.getByText('1 of 1 solved')).toBeVisible()
+    await expect(page.getByText(`1 of ${total} solved`)).toBeVisible()
     await page.getByRole('link', { name: 'Review', exact: true }).click()
     await expect(editor(page)).toContainText(filter)
   })
@@ -138,7 +139,7 @@ test('browser edit, run, debug, recover, and resolve a conflict with the real wo
     await editor(page).focus()
     await page.keyboard.press('ControlOrMeta+z')
     await expect(editor(page)).not.toContainText('# newer during execution')
-    await expect(page.getByText('1 of 1 solved')).toBeVisible()
+    await expect(page.getByText(`1 of ${total} solved`)).toBeVisible()
   })
 
   await test.step('G detects a two-tab conflict and preserves both versions', async () => {

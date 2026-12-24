@@ -1,0 +1,17 @@
+[
+  {
+    "level": 1,
+    "title": "Follow the request",
+    "text": "Look for the relationship crossed by the tag filter."
+  },
+  {
+    "level": 2,
+    "title": "Recall the Django behavior",
+    "text": "A many-to-many join can return one row per matching relationship."
+  },
+  {
+    "level": 3,
+    "title": "Narrow the correction",
+    "text": "Inspect distinct on the queryset and preserve the product ordering."
+  }
+]

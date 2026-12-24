@@ -1,0 +1,4 @@
+{
+  "question": "What fixture distinguishes an intersection from a single effective filter?",
+  "answer": "Include records that meet each individual filter but fail at least one of the other conditions."
+}

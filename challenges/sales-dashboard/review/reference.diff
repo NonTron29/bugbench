@@ -1,0 +1,9 @@
+diff --git a/posts/views.py b/posts/views.py
+--- a/posts/views.py
++++ b/posts/views.py
+@@ -9,4 +9,4 @@
+     records = Sale.objects.all()
+     if region:
+         records = records.filter(region=region)
+-    return JsonResponse({"total": records.aggregate(total=Sum("amount"))["total"]})
++    return JsonResponse({"total": records.filter(paid=True).aggregate(total=Sum("amount", default=0))["total"]})

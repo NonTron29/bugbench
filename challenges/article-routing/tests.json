@@ -1,0 +1,90 @@
+[
+  {
+    "id": "posts.tests.BehaviorTests.test_second",
+    "title": "The second link selects the second article",
+    "purpose": "The response contains the requested ID and headline.",
+    "arrange": "Create two articles with IDs 1 and 8.",
+    "act": {
+      "kind": "http",
+      "description": "Send GET /api/articles/8/ with the Django test client.",
+      "method": "GET",
+      "path": "/api/articles/8/"
+    },
+    "assertions": [
+      {
+        "key": "body",
+        "description": "The response contains the requested ID and headline."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. The response contains the requested ID and headline.",
+    "concepts": [
+      "URL parameters and object lookup"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_first",
+    "title": "The first link still selects the first article",
+    "purpose": "The first article remains reachable by its own link.",
+    "arrange": "Create the same two articles.",
+    "act": {
+      "kind": "http",
+      "description": "Send GET /api/articles/1/ with the Django test client.",
+      "method": "GET",
+      "path": "/api/articles/1/"
+    },
+    "assertions": [
+      {
+        "key": "body",
+        "description": "The first article remains reachable by its own link."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. The first article remains reachable by its own link.",
+    "concepts": [
+      "URL parameters and object lookup"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_absent",
+    "title": "A missing ID returns HTTP 404 with other articles present",
+    "purpose": "Other rows do not satisfy a missing ID.",
+    "arrange": "Create only article 1.",
+    "act": {
+      "kind": "http",
+      "description": "Send GET /api/articles/8/ with the Django test client.",
+      "method": "GET",
+      "path": "/api/articles/8/"
+    },
+    "assertions": [
+      {
+        "key": "status",
+        "description": "Other rows do not satisfy a missing ID."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. Other rows do not satisfy a missing ID.",
+    "concepts": [
+      "URL parameters and object lookup"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_invalid",
+    "title": "A nonnumeric article link returns HTTP 404",
+    "purpose": "The integer converter rejects the segment.",
+    "arrange": "Use an empty archive.",
+    "act": {
+      "kind": "http",
+      "description": "Send GET /api/articles/latest/ with the Django test client.",
+      "method": "GET",
+      "path": "/api/articles/latest/"
+    },
+    "assertions": [
+      {
+        "key": "status",
+        "description": "The integer converter rejects the segment."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. The integer converter rejects the segment.",
+    "concepts": [
+      "URL parameters and object lookup"
+    ]
+  }
+]

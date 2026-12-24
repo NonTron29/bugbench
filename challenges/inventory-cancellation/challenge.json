@@ -1,0 +1,87 @@
+{
+  "slug": "inventory-cancellation",
+  "version": 1,
+  "order": 20,
+  "title": "Repeated cancellations add inventory twice",
+  "difficulty": "Hard",
+  "category": "Application Logic",
+  "tags": [
+    "State transitions and data consistency"
+  ],
+  "skill": "State transitions and data consistency",
+  "estimated_minutes": 30,
+  "report": "Warehouse stock exceeded the actual quantity after a cancellation request was delivered twice. Shipped orders must remain ineligible for cancellation.",
+  "actual_behavior": "Every cancellation of an already-cancelled order increments the product balance again.",
+  "expected_behavior": "Restore reservations exactly once when a reserved order is cancelled. A repeated cancellation returns the same state. A shipped order returns 409.",
+  "reproduction_steps": [
+    "Reserve three units and cancel twice.",
+    "Send POST /api/orders/1/cancel/.",
+    "Compare the result with this requirement. Restore reservations exactly once when a reserved order is cancelled. A repeated cancellation returns the same state. A shipped order returns 409."
+  ],
+  "learning_objectives": [
+    "State transitions and data consistency"
+  ],
+  "acceptance_criteria": [
+    "Cancelling the same order twice restores stock once",
+    "A reserved order restores the full quantity on cancellation",
+    "The cancelled state is stored",
+    "A stored cancelled order leaves stock alone",
+    "Shipped orders cannot be cancelled",
+    "Cancelling one order leaves other products alone",
+    "Associating two orders with one product preserves the other order",
+    "An unknown order returns 404"
+  ],
+  "files": [
+    {
+      "path": "manage.py",
+      "editable": false
+    },
+    {
+      "path": "blog/settings.py",
+      "editable": false
+    },
+    {
+      "path": "blog/urls.py",
+      "editable": false
+    },
+    {
+      "path": "posts/models.py",
+      "editable": false
+    },
+    {
+      "path": "posts/urls.py",
+      "editable": false
+    },
+    {
+      "path": "posts/views.py",
+      "editable": true
+    },
+    {
+      "path": "posts/tests.py",
+      "editable": false
+    },
+    {
+      "path": "posts/assertions.py",
+      "editable": false
+    },
+    {
+      "path": "posts/migrations/0001_initial.py",
+      "editable": false
+    },
+    {
+      "path": "my_tests.py",
+      "editable": true,
+      "custom_test": true
+    }
+  ],
+  "expected_tests": [
+    "posts.tests.BehaviorTests.test_replay",
+    "posts.tests.BehaviorTests.test_first",
+    "posts.tests.BehaviorTests.test_state",
+    "posts.tests.BehaviorTests.test_preexisting",
+    "posts.tests.BehaviorTests.test_shipped",
+    "posts.tests.BehaviorTests.test_other_product",
+    "posts.tests.BehaviorTests.test_other_order",
+    "posts.tests.BehaviorTests.test_missing"
+  ]
+}

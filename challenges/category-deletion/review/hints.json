@@ -1,0 +1,17 @@
+[
+  {
+    "level": 1,
+    "title": "Follow the request",
+    "text": "Find the Product-to-Category relationship in the model."
+  },
+  {
+    "level": 2,
+    "title": "Recall the Django behavior",
+    "text": "The on_delete option defines what happens to related rows when their parent is deleted."
+  },
+  {
+    "level": 3,
+    "title": "Narrow the correction",
+    "text": "Look for a policy that sets an already nullable reference to NULL."
+  }
+]

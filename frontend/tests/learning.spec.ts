@@ -6,13 +6,15 @@ const tab = (page: Page, name: string) => page.getByRole('tab', { name, exact: t
 
 async function enter(page: Page) {
   await page.goto('/')
-  await page.getByRole('link', { name: 'Start', exact: true }).click()
+  const { total } = await (await page.request.get("/api/challenges/")).json() as { total: number }
+  await page.getByRole('link', { name: 'Start', exact: true }).first().click()
   await expect(editor(page)).toBeVisible()
+  return total
 }
 
 test('reveal progressive hints and explicitly unlock the unsolved solution', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop' || process.env.BUGBENCH_LEARNING_STAGE !== 'hints', 'Run with the learning test target')
-  await enter(page)
+  const total = await enter(page)
   const original = await editor(page).textContent()
   await test.step('A reveals one hint and verifies persistence after reload', async () => {
     await tab(page, 'Hints').click()
@@ -43,7 +45,7 @@ test('reveal progressive hints and explicitly unlock the unsolved solution', asy
     await page.getByRole('dialog').getByRole('button', { name: 'Reveal Solution', exact: true }).click()
     await expect(page.getByRole('heading', { name: 'Root Cause' })).toBeVisible()
     expect(await editor(page).textContent()).toBe(original)
-    await expect(page.getByText('0 of 1 solved')).toBeVisible()
+    await expect(page.getByText(`0 of ${total} solved`)).toBeVisible()
     await tab(page, 'History').click()
     await expect(page.getByText('No attempts yet')).toBeVisible()
     await page.reload()
@@ -55,7 +57,7 @@ test('reveal progressive hints and explicitly unlock the unsolved solution', asy
 test('review real attempts, pass, reset, and study the reference and reflection', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop' || process.env.BUGBENCH_LEARNING_STAGE !== 'practice', 'Run with the learning test target')
   test.setTimeout(70_000)
-  await enter(page)
+  const total = await enter(page)
   const original = (await editor(page).locator('.cm-line').allTextContents()).join('\n')
 
   await test.step('D captures the unchanged starter failure in History', async () => {
@@ -71,7 +73,7 @@ test('review real attempts, pass, reset, and study the reference and reflection'
     await page.keyboard.insertText(original.replace('Post.objects.order_by(', 'Post.objects.filter(is_published=True).order_by('))
     await page.getByRole('button', { name: 'Run Tests' }).click()
     await expect(page.getByText('3 of 3 tests passed', { exact: true })).toBeVisible({ timeout: 15_000 })
-    await expect(page.getByText('1 of 1 solved')).toBeVisible()
+    await expect(page.getByText(`1 of ${total} solved`)).toBeVisible()
     await expect(page.getByText('2 attempts · 0 hints used')).toBeVisible()
     await page.getByRole('button', { name: 'Review Solution', exact: true }).click()
     await expect(page.getByRole('heading', { name: 'Root Cause' })).toBeVisible()
@@ -101,7 +103,7 @@ test('review real attempts, pass, reset, and study the reference and reflection'
     await page.getByRole('button', { name: 'Reset', exact: true }).click()
     await page.getByRole('button', { name: 'Reset draft' }).click()
     await expect(editor(page)).toContainText('Post.objects.order_by(')
-    await expect(page.getByText('1 of 1 solved')).toBeVisible()
+    await expect(page.getByText(`1 of ${total} solved`)).toBeVisible()
     await page.getByRole('button', { name: 'Back to history' }).click()
     await expect(page.getByRole('button', { name: 'Attempt 1', exact: true })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Attempt 2', exact: true })).toBeVisible()

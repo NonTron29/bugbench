@@ -1,0 +1,79 @@
+{
+  "slug": "event-ordering",
+  "version": 1,
+  "order": 6,
+  "title": "Upcoming events appear in the wrong order",
+  "difficulty": "Easy",
+  "category": "Django Fundamentals",
+  "tags": [
+    "Deterministic timestamp ordering"
+  ],
+  "skill": "Deterministic timestamp ordering",
+  "estimated_minutes": 15,
+  "report": "The events team noticed that a later workshop appeared above tomorrow’s appointment after staff entered the dates out of order.",
+  "actual_behavior": "The event list puts the latest start time first.",
+  "expected_behavior": "List events from earliest to latest start time. For equal start times, show the lower ID first.",
+  "reproduction_steps": [
+    "Create the late event with the lower ID, followed by an early event.",
+    "Send GET /api/events/.",
+    "Compare the result with this requirement. List events from earliest to latest start time. For equal start times, show the lower ID first."
+  ],
+  "learning_objectives": [
+    "Deterministic timestamp ordering"
+  ],
+  "acceptance_criteria": [
+    "Events with distinct times sort earliest first",
+    "Equal start times have deterministic ID order",
+    "One event is still returned",
+    "An empty calendar returns an empty list"
+  ],
+  "files": [
+    {
+      "path": "manage.py",
+      "editable": false
+    },
+    {
+      "path": "blog/settings.py",
+      "editable": false
+    },
+    {
+      "path": "blog/urls.py",
+      "editable": false
+    },
+    {
+      "path": "posts/models.py",
+      "editable": false
+    },
+    {
+      "path": "posts/urls.py",
+      "editable": false
+    },
+    {
+      "path": "posts/views.py",
+      "editable": true
+    },
+    {
+      "path": "posts/tests.py",
+      "editable": false
+    },
+    {
+      "path": "posts/assertions.py",
+      "editable": false
+    },
+    {
+      "path": "posts/migrations/0001_initial.py",
+      "editable": false
+    },
+    {
+      "path": "my_tests.py",
+      "editable": true,
+      "custom_test": true
+    }
+  ],
+  "expected_tests": [
+    "posts.tests.BehaviorTests.test_chronological",
+    "posts.tests.BehaviorTests.test_ties",
+    "posts.tests.BehaviorTests.test_single",
+    "posts.tests.BehaviorTests.test_empty"
+  ]
+}

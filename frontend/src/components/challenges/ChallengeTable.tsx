@@ -17,7 +17,7 @@ export function ChallengeTable({ entries }: { entries: ChallengeSummary[] }) {
                 <div className="challenge-concepts">
                   {entry.skill}
                   {entry.framework && <span className="metadata-tag">{entry.framework}</span>}
-                  {entry.tags?.map((tag) => <span className="metadata-tag" key={tag}>{tag}</span>)}
+                  {entry.tags?.filter((tag) => tag !== entry.skill).map((tag) => <span className="metadata-tag" key={tag}>{tag}</span>)}
                 </div>
               </td>
               <td><DifficultyBadge difficulty={entry.difficulty} /></td>

@@ -338,3 +338,22 @@ can set `settings_module` if they use a module other than `blog.settings`.
   fairness, and authorization. If one execution process becomes a bottleneck,
   move queue coordination to infrastructure that supports distributed claims,
   and run isolated executors on dedicated hosts.
+
+### Validate curriculum content
+
+Run `make validate-challenges-fast` for the catalog, test metadata, and review
+files. Run `make validate-challenges` with Docker running to exercise the
+starter, reference, and incorrect variants in separate containers. Add
+`SLUG=missing-book` to either command to check one exercise.
+
+See the [curriculum overview](docs/curriculum.md) for the exercises currently
+available in recommended order.
+
+Use `make validate-challenges VALIDATION_FLAGS=--personal` to include the
+protected author regression examples. The comparison checks that each example
+fails with an assertion against its starter and passes against its reference.
+It does not evaluate the quality of arbitrary learner-written tests.
+
+Run `BUGBENCH_BROWSER_CHANNEL=chrome make frontend-curriculum-test` for the
+full local browser workflow on a temporary database. Rebuild the runtime via
+`make setup` on existing installations to include the pinned DRF dependency.

@@ -1,0 +1,4 @@
+{
+  "question": "Why does a correctly parsed integer still need validation?",
+  "answer": "The type check establishes its representation. Domain validation decides which integers make sense."
+}

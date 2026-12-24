@@ -1,0 +1,17 @@
+[
+  {
+    "level": 1,
+    "title": "Follow the request",
+    "text": "Follow writes made by create_order before the rejection is mapped to an HTTP response."
+  },
+  {
+    "level": 2,
+    "title": "Recall the Django behavior",
+    "text": "An exception does not undo writes already committed in Django autocommit mode."
+  },
+  {
+    "level": 3,
+    "title": "Narrow the correction",
+    "text": "Put all checkout writes in one atomic boundary and let Unavailable escape it before returning the response."
+  }
+]

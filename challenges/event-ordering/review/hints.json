@@ -1,0 +1,17 @@
+[
+  {
+    "level": 1,
+    "title": "Follow the request",
+    "text": "Find where the response queryset declares its order."
+  },
+  {
+    "level": 2,
+    "title": "Recall the Django behavior",
+    "text": "Ordering by timestamp alone does not specify what to do with equal timestamps."
+  },
+  {
+    "level": 3,
+    "title": "Narrow the correction",
+    "text": "Check the meaning of a minus prefix in order_by and keep a stable secondary field."
+  }
+]

@@ -1,0 +1,87 @@
+{
+  "slug": "checkout-transaction",
+  "version": 1,
+  "order": 18,
+  "title": "A failed checkout leaves orders and stock changes behind",
+  "difficulty": "Hard",
+  "category": "Application Logic",
+  "tags": [
+    "Atomic transactions and rollback"
+  ],
+  "skill": "Atomic transactions and rollback",
+  "estimated_minutes": 30,
+  "report": "The warehouse found an order without all its lines after a shopper tried to check out two items and the second item was unavailable.",
+  "actual_behavior": "The order header, first line, and stock decrement survive a rejected checkout.",
+  "expected_behavior": "Commit the order, its lines, and stock changes together. Failed checkouts return HTTP 409 and leave order and inventory state intact.",
+  "reproduction_steps": [
+    "Stock both products, but request too many of the second.",
+    "Send POST /api/checkout/.",
+    "Compare the result with this requirement. Commit the order, its lines, and stock changes together. Failed checkouts return HTTP 409 and leave order and inventory state intact."
+  ],
+  "learning_objectives": [
+    "Atomic transactions and rollback"
+  ],
+  "acceptance_criteria": [
+    "A rejected checkout leaves no new order",
+    "A rejected checkout restores stock already decremented",
+    "A rejected checkout leaves no partial lines",
+    "A successful checkout commits the header and both lines",
+    "Successful checkout decrements each stock count",
+    "A missing product rejects the order without leaving records",
+    "Rollback preserves unrelated orders with the same reference",
+    "An empty checkout is rejected without creating rows"
+  ],
+  "files": [
+    {
+      "path": "manage.py",
+      "editable": false
+    },
+    {
+      "path": "blog/settings.py",
+      "editable": false
+    },
+    {
+      "path": "blog/urls.py",
+      "editable": false
+    },
+    {
+      "path": "posts/models.py",
+      "editable": false
+    },
+    {
+      "path": "posts/urls.py",
+      "editable": false
+    },
+    {
+      "path": "posts/views.py",
+      "editable": true
+    },
+    {
+      "path": "posts/tests.py",
+      "editable": false
+    },
+    {
+      "path": "posts/assertions.py",
+      "editable": false
+    },
+    {
+      "path": "posts/migrations/0001_initial.py",
+      "editable": false
+    },
+    {
+      "path": "my_tests.py",
+      "editable": true,
+      "custom_test": true
+    }
+  ],
+  "expected_tests": [
+    "posts.tests.BehaviorTests.test_rollback_order",
+    "posts.tests.BehaviorTests.test_rollback_stock",
+    "posts.tests.BehaviorTests.test_rollback_lines",
+    "posts.tests.BehaviorTests.test_success",
+    "posts.tests.BehaviorTests.test_decrement",
+    "posts.tests.BehaviorTests.test_missing",
+    "posts.tests.BehaviorTests.test_existing",
+    "posts.tests.BehaviorTests.test_empty"
+  ]
+}

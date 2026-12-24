@@ -1,0 +1,81 @@
+{
+  "slug": "quantity-validation",
+  "version": 1,
+  "order": 7,
+  "title": "A product quantity can be zero or negative",
+  "difficulty": "Easy",
+  "category": "REST APIs",
+  "tags": [
+    "Serializer field validation"
+  ],
+  "skill": "Serializer field validation",
+  "estimated_minutes": 15,
+  "report": "A warehouse teammate submitted a replenishment request for zero units and received a successful response.",
+  "actual_behavior": "Zero and negative quantities are accepted.",
+  "expected_behavior": "Accept positive integer quantities and return HTTP 400 for zero, negative, missing, or nonnumeric quantities.",
+  "reproduction_steps": [
+    "Submit three units.",
+    "Send POST /api/quantities/.",
+    "Compare the result with this requirement. Accept positive integer quantities and return HTTP 400 for zero, negative, missing, or nonnumeric quantities."
+  ],
+  "learning_objectives": [
+    "Serializer field validation"
+  ],
+  "acceptance_criteria": [
+    "Positive quantities are accepted",
+    "Zero units are rejected",
+    "Negative units are rejected",
+    "Nonnumeric quantities are rejected",
+    "Quantity must be present"
+  ],
+  "files": [
+    {
+      "path": "manage.py",
+      "editable": false
+    },
+    {
+      "path": "blog/settings.py",
+      "editable": false
+    },
+    {
+      "path": "blog/urls.py",
+      "editable": false
+    },
+    {
+      "path": "posts/models.py",
+      "editable": false
+    },
+    {
+      "path": "posts/urls.py",
+      "editable": false
+    },
+    {
+      "path": "posts/views.py",
+      "editable": true
+    },
+    {
+      "path": "posts/tests.py",
+      "editable": false
+    },
+    {
+      "path": "posts/assertions.py",
+      "editable": false
+    },
+    {
+      "path": "posts/migrations/0001_initial.py",
+      "editable": false
+    },
+    {
+      "path": "my_tests.py",
+      "editable": true,
+      "custom_test": true
+    }
+  ],
+  "expected_tests": [
+    "posts.tests.BehaviorTests.test_positive",
+    "posts.tests.BehaviorTests.test_zero",
+    "posts.tests.BehaviorTests.test_negative",
+    "posts.tests.BehaviorTests.test_text",
+    "posts.tests.BehaviorTests.test_missing"
+  ]
+}

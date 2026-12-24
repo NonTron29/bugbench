@@ -1,0 +1,4 @@
+{
+  "question": "Why can a numeric missing ID reach the view while a nonnumeric ID does not?",
+  "answer": "The URL converter validates the shape. Only the database lookup checks whether a matching row exists."
+}

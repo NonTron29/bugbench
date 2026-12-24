@@ -1,0 +1,12 @@
+diff --git a/posts/views.py b/posts/views.py
+--- a/posts/views.py
++++ b/posts/views.py
+@@ -7,7 +7,5 @@
+     term = request.GET.get("q", "").strip()
+     products = Product.objects.order_by("pk")
+     if term:
+-        products = products.filter(name__contains=term)
+-        if not any(term in item.name for item in products):
+-            products = Product.objects.none()
++        products = products.filter(name__icontains=term)
+     return JsonResponse({"products": list(products.values_list("name", flat=True))})

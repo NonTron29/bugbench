@@ -1,0 +1,4 @@
+{
+  "question": "Why must the category reference be nullable for this policy?",
+  "answer": "The product remains in the table without a parent ID, which requires SQL NULL to be valid."
+}

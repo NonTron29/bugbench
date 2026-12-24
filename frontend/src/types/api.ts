@@ -21,11 +21,13 @@ export interface ChallengeSummary {
   first_passed_at: string | null
   framework?: string
   tags?: string[]
+  category?: string
 }
 
 export interface Catalog {
   challenges: ChallengeSummary[]
   solved: number
+  continue_slug?: string | null
   total: number
 }
 
@@ -40,6 +42,8 @@ export interface Challenge extends ChallengeSummary {
   reproduction_steps: string[]
   expected_behavior: string
   actual_behavior?: string
+  learning_objectives?: string[]
+  acceptance_criteria?: string[]
   revision: number
   updated_at: string | null
   latest_run_id: string | null

@@ -1,0 +1,10 @@
+diff --git a/posts/views.py b/posts/views.py
+--- a/posts/views.py
++++ b/posts/views.py
+@@ -5,5 +5,5 @@
+ 
+ 
+ def book_detail(request, pk):
+-    book = Book.objects.get(pk=pk)
++    book = get_object_or_404(Book, pk=pk)
+     return JsonResponse({"id": book.pk, "title": book.title})

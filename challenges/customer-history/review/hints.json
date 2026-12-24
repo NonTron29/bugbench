@@ -1,0 +1,17 @@
+[
+  {
+    "level": 1,
+    "title": "Follow the request",
+    "text": "Inspect which expression walks from a customer to many orders."
+  },
+  {
+    "level": 2,
+    "title": "Recall the Django behavior",
+    "text": "A reverse manager can query separately per customer. Prefetching can collect all related rows together."
+  },
+  {
+    "level": 3,
+    "title": "Narrow the correction",
+    "text": "Put the order-by rule in a Prefetch object, then consume the cached related manager with all()."
+  }
+]

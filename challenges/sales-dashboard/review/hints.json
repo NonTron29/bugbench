@@ -1,0 +1,17 @@
+[
+  {
+    "level": 1,
+    "title": "Follow the request",
+    "text": "Follow the queryset used as input to the aggregate."
+  },
+  {
+    "level": 2,
+    "title": "Recall the Django behavior",
+    "text": "A sum operates on all selected rows, and SQL can return null for an empty selection."
+  },
+  {
+    "level": 3,
+    "title": "Narrow the correction",
+    "text": "Limit the input to paid rows and inspect the aggregate default option."
+  }
+]

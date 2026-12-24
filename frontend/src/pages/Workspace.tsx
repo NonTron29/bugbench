@@ -15,7 +15,7 @@ export function Workspace() {
   return (
     <div className="workspace-page">
       <AppHeader workspace={slug} />
-      {challenge ? <WorkspaceLayout key={slug} challenge={challenge} /> :
+      {challenge ? <WorkspaceLayout key={`${slug}:${challenge.version}`} challenge={challenge} /> :
         <main id="main" className="workspace-feedback">
           {query.isPending || !query.isFetchedAfterMount ? <Feedback kind="loading" title="Loading workspace" /> :
             notFound ? <Feedback title="Challenge not found" detail="This challenge is unavailable."><Link className="button" to="/">Back to challenges</Link></Feedback> :

@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { useState } from 'react'
 import { BookOpen, ChevronDown, Search } from 'lucide-react'
 import { AppHeader } from '../components/layout/AppShell'
@@ -31,15 +32,17 @@ export function ChallengeLibrary() {
   const [difficulty, setDifficulty] = useState('')
   const [status, setStatus] = useState('')
   const [tag, setTag] = useState('')
+  const [category, setCategory] = useState('')
   const entries = query.data?.challenges ?? []
   const options = (values: string[]) => [...new Set(values)].sort().map((value) => ({ value, label: value }))
+  const categories = [...new Set(entries.flatMap((entry) => entry.category ?? []))]
   const tags = options(entries.flatMap((entry) => entry.tags ?? []))
   const difficulties = options(entries.map((entry) => entry.difficulty).filter(Boolean))
   const filtered = entries.filter((entry) =>
     entry.title.toLowerCase().includes(search.trim().toLowerCase()) &&
     (!difficulty || entry.difficulty === difficulty) &&
     (!status || entry.status === status) &&
-    (!tag || entry.tags?.includes(tag)),
+    (!tag || entry.tags?.includes(tag)) && (!category || entry.category === category),
   )
 
   function clearFilters() {
@@ -47,6 +50,7 @@ export function ChallengeLibrary() {
     setDifficulty('')
     setStatus('')
     setTag('')
+    setCategory('')
   }
 
   return (
@@ -62,6 +66,7 @@ export function ChallengeLibrary() {
           query.isError && !query.data ? <Feedback kind="error" title="Could not load challenges" detail="Check that the Django API is running." retry={() => void query.refetch()} /> :
             entries.length === 0 ? <Feedback title="No challenges available" /> : (
               <section aria-label="Challenge catalog">
+                {query.data?.continue_slug && <p><Link className="button" to={`/challenges/${query.data.continue_slug}`}>Continue Learning</Link></p>}
                 <div className="catalog-controls">
                   <label className="search-control">
                     <Search size={17} aria-hidden="true" />
@@ -70,9 +75,18 @@ export function ChallengeLibrary() {
                   {difficulties.length > 0 && <Filter label="All difficulties" value={difficulty} onChange={setDifficulty} options={difficulties} />}
                   <Filter label="All statuses" value={status} onChange={setStatus} options={Object.entries(challengeStatus).map(([value, { label }]) => ({ value, label }))} />
                   {tags.length > 0 && <Filter label="All tags" value={tag} onChange={setTag} options={tags} />}
-                  {(search || difficulty || status || tag) && <button className="button button--quiet" onClick={clearFilters}>Clear filters</button>}
+                  {categories.length > 0 && <Filter label="All categories" value={category} onChange={setCategory} options={categories.map((value) => ({ value, label: value }))} />}
+                  {(search || difficulty || status || tag || category) && <button className="button button--quiet" onClick={clearFilters}>Clear filters</button>}
                 </div>
-                {filtered.length ? <ChallengeTable entries={filtered} /> : <Feedback title="No matching challenges" detail="Try a different title or clear your filters." />}
+                {filtered.length ? (categories.length ? [...categories, 'Other'].map((group) => {
+                  const visible = filtered.filter((entry) => (entry.category ?? 'Other') === group)
+                  if (!visible.length) return null
+                  const groupEntries = entries.filter((entry) => (entry.category ?? 'Other') === group)
+                  return <section className="curriculum-section" key={group}>
+                    <header><h2>{group}</h2><p>{groupEntries.filter((entry) => entry.status === 'solved').length} of {groupEntries.length} solved in this category</p></header>
+                    <ChallengeTable entries={visible} />
+                  </section>
+                }) : <ChallengeTable entries={filtered} />) : <Feedback title="No matching challenges" detail="Try a different title or clear your filters." />}
                 <p className="catalog-count" aria-live="polite">Showing {filtered.length} of {entries.length} {entries.length === 1 ? 'challenge' : 'challenges'}</p>
               </section>
             )}

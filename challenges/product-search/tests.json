@@ -1,0 +1,102 @@
+[
+  {
+    "id": "posts.tests.BehaviorTests.test_lowercase",
+    "title": "Lowercase search matches a capitalized product",
+    "purpose": "The capitalized product is returned for a lowercase term.",
+    "arrange": "Stock Summit Mug and Trail Flask.",
+    "act": {
+      "kind": "http",
+      "description": "Send GET /api/products/?q=summit with the Django test client.",
+      "method": "GET",
+      "path": "/api/products/",
+      "params": {
+        "q": "summit"
+      }
+    },
+    "assertions": [
+      {
+        "key": "names",
+        "description": "The capitalized product is returned for a lowercase term."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. The capitalized product is returned for a lowercase term.",
+    "concepts": [
+      "Case-insensitive ORM lookups"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_exact",
+    "title": "A capitalized substring still selects the matching product",
+    "purpose": "Only the product containing the substring is returned.",
+    "arrange": "Stock Summit Mug and Trail Flask.",
+    "act": {
+      "kind": "http",
+      "description": "Send GET /api/products/?q=Mug with the Django test client.",
+      "method": "GET",
+      "path": "/api/products/",
+      "params": {
+        "q": "Mug"
+      }
+    },
+    "assertions": [
+      {
+        "key": "names",
+        "description": "Only the product containing the substring is returned."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. Only the product containing the substring is returned.",
+    "concepts": [
+      "Case-insensitive ORM lookups"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_missing",
+    "title": "An unrelated term returns an empty result",
+    "purpose": "There are no matches for boots.",
+    "arrange": "Stock a single mug.",
+    "act": {
+      "kind": "http",
+      "description": "Send GET /api/products/?q=boots with the Django test client.",
+      "method": "GET",
+      "path": "/api/products/",
+      "params": {
+        "q": "boots"
+      }
+    },
+    "assertions": [
+      {
+        "key": "names",
+        "description": "There are no matches for boots."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. There are no matches for boots.",
+    "concepts": [
+      "Case-insensitive ORM lookups"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_blank",
+    "title": "Blank search returns the catalog in ID order",
+    "purpose": "Both products appear in ID order.",
+    "arrange": "Stock two products with IDs created out of order.",
+    "act": {
+      "kind": "http",
+      "description": "Send GET /api/products/?q= with the Django test client.",
+      "method": "GET",
+      "path": "/api/products/",
+      "params": {
+        "q": ""
+      }
+    },
+    "assertions": [
+      {
+        "key": "names",
+        "description": "Both products appear in ID order."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. Both products appear in ID order.",
+    "concepts": [
+      "Case-insensitive ORM lookups"
+    ]
+  }
+]

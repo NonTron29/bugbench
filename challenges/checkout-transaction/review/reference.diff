@@ -1,0 +1,11 @@
+diff --git a/posts/views.py b/posts/views.py
+--- a/posts/views.py
++++ b/posts/views.py
+@@ -10,6 +10,7 @@
+     pass
+ 
+ 
++@transaction.atomic
+ def create_order(reference, items):
+     order = Order.objects.create(reference=reference)
+     for item in items:

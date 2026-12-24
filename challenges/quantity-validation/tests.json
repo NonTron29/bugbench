@@ -1,0 +1,125 @@
+[
+  {
+    "id": "posts.tests.BehaviorTests.test_positive",
+    "title": "Positive quantities are accepted",
+    "purpose": "The endpoint returns HTTP 201.",
+    "arrange": "Submit three units.",
+    "act": {
+      "kind": "http",
+      "description": "Send POST /api/quantities/ with the Django test client.",
+      "method": "POST",
+      "path": "/api/quantities/",
+      "body": {
+        "quantity": 3
+      }
+    },
+    "assertions": [
+      {
+        "key": "status",
+        "description": "The endpoint returns HTTP 201."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. The endpoint returns HTTP 201.",
+    "concepts": [
+      "Serializer field validation"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_zero",
+    "title": "Zero units are rejected",
+    "purpose": "The endpoint returns HTTP 400.",
+    "arrange": "Submit zero units.",
+    "act": {
+      "kind": "http",
+      "description": "Send POST /api/quantities/ with the Django test client.",
+      "method": "POST",
+      "path": "/api/quantities/",
+      "body": {
+        "quantity": 0
+      }
+    },
+    "assertions": [
+      {
+        "key": "status",
+        "description": "The endpoint returns HTTP 400."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. The endpoint returns HTTP 400.",
+    "concepts": [
+      "Serializer field validation"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_negative",
+    "title": "Negative units are rejected",
+    "purpose": "The endpoint returns HTTP 400.",
+    "arrange": "Submit negative two units.",
+    "act": {
+      "kind": "http",
+      "description": "Send POST /api/quantities/ with the Django test client.",
+      "method": "POST",
+      "path": "/api/quantities/",
+      "body": {
+        "quantity": -2
+      }
+    },
+    "assertions": [
+      {
+        "key": "status",
+        "description": "The endpoint returns HTTP 400."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. The endpoint returns HTTP 400.",
+    "concepts": [
+      "Serializer field validation"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_text",
+    "title": "Nonnumeric quantities are rejected",
+    "purpose": "The endpoint returns HTTP 400.",
+    "arrange": "Submit the text many.",
+    "act": {
+      "kind": "http",
+      "description": "Send POST /api/quantities/ with the Django test client.",
+      "method": "POST",
+      "path": "/api/quantities/",
+      "body": {
+        "quantity": "many"
+      }
+    },
+    "assertions": [
+      {
+        "key": "status",
+        "description": "The endpoint returns HTTP 400."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. The endpoint returns HTTP 400.",
+    "concepts": [
+      "Serializer field validation"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_missing",
+    "title": "Quantity must be present",
+    "purpose": "The endpoint returns HTTP 400.",
+    "arrange": "Submit an empty payload.",
+    "act": {
+      "kind": "http",
+      "description": "Send POST /api/quantities/ with the Django test client.",
+      "method": "POST",
+      "path": "/api/quantities/",
+      "body": {}
+    },
+    "assertions": [
+      {
+        "key": "status",
+        "description": "The endpoint returns HTTP 400."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. The endpoint returns HTTP 400.",
+    "concepts": [
+      "Serializer field validation"
+    ]
+  }
+]

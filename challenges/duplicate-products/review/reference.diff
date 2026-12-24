@@ -1,0 +1,10 @@
+diff --git a/posts/views.py b/posts/views.py
+--- a/posts/views.py
++++ b/posts/views.py
+@@ -7,5 +7,5 @@
+     tags = request.GET.getlist("tag")
+     products = Product.objects.order_by("pk")
+     if tags:
+-        products = products.filter(tags__name__in=tags)
++        products = products.filter(tags__name__in=tags).distinct()
+     return JsonResponse({"products": list(products.values_list("name", flat=True))})

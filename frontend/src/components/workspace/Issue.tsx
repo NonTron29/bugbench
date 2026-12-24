@@ -21,6 +21,8 @@ export function Issue({ challenge }: { challenge: Challenge }) {
         <h3>Steps to reproduce</h3>
         <ol>{challenge.reproduction_steps.map((step, index) => <li key={index}><InlineCode text={step} /></li>)}</ol>
       </section>
+      {challenge.acceptance_criteria?.length ? <section><h3>Acceptance criteria</h3><ul>{challenge.acceptance_criteria.map((text) => <li key={text}>{text}</li>)}</ul></section> : null}
+      {challenge.learning_objectives?.length ? <section><h3>Learning objectives</h3><ul>{challenge.learning_objectives.map((text) => <li key={text}>{text}</li>)}</ul></section> : null}
       {challenge.skill && <section><h3>Concept</h3><p className="concept-label">{challenge.skill}</p></section>}
     </article>
   )

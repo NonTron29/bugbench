@@ -1,0 +1,155 @@
+[
+  {
+    "id": "posts.tests.BehaviorTests.test_multiple",
+    "title": "Two matching tags return each product once",
+    "purpose": "Both qualifying products appear exactly once.",
+    "arrange": "Stock a two-tag mug, a gift-only bag, and an untagged product.",
+    "act": {
+      "kind": "http",
+      "description": "Send GET /api/products/?tag=sale&tag=gift with the Django test client.",
+      "method": "GET",
+      "path": "/api/products/",
+      "params": {
+        "tag": [
+          "sale",
+          "gift"
+        ]
+      }
+    },
+    "assertions": [
+      {
+        "key": "payload",
+        "description": "Both qualifying products appear exactly once."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. Both qualifying products appear exactly once.",
+    "concepts": [
+      "Many-to-many joins and distinct"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_sale",
+    "title": "A single tag matches its product",
+    "purpose": "Only the mug is tagged Sale.",
+    "arrange": "Stock a two-tag mug, a gift-only bag, and an untagged product.",
+    "act": {
+      "kind": "http",
+      "description": "Send GET /api/products/?tag=sale with the Django test client.",
+      "method": "GET",
+      "path": "/api/products/",
+      "params": {
+        "tag": "sale"
+      }
+    },
+    "assertions": [
+      {
+        "key": "payload",
+        "description": "Only the mug is tagged Sale."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. Only the mug is tagged Sale.",
+    "concepts": [
+      "Many-to-many joins and distinct"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_gift",
+    "title": "Two different products may share one tag",
+    "purpose": "Both Gift products are retained.",
+    "arrange": "Stock a two-tag mug, a gift-only bag, and an untagged product.",
+    "act": {
+      "kind": "http",
+      "description": "Send GET /api/products/?tag=gift with the Django test client.",
+      "method": "GET",
+      "path": "/api/products/",
+      "params": {
+        "tag": "gift"
+      }
+    },
+    "assertions": [
+      {
+        "key": "payload",
+        "description": "Both Gift products are retained."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. Both Gift products are retained.",
+    "concepts": [
+      "Many-to-many joins and distinct"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_unknown",
+    "title": "An unknown tag returns an empty list",
+    "purpose": "No product matches the unknown tag.",
+    "arrange": "Stock a two-tag mug, a gift-only bag, and an untagged product.",
+    "act": {
+      "kind": "http",
+      "description": "Send GET /api/products/?tag=retired with the Django test client.",
+      "method": "GET",
+      "path": "/api/products/",
+      "params": {
+        "tag": "retired"
+      }
+    },
+    "assertions": [
+      {
+        "key": "payload",
+        "description": "No product matches the unknown tag."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. No product matches the unknown tag.",
+    "concepts": [
+      "Many-to-many joins and distinct"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_none",
+    "title": "No filters include the untagged product",
+    "purpose": "All products appear in ID order.",
+    "arrange": "Stock a two-tag mug, a gift-only bag, and an untagged product.",
+    "act": {
+      "kind": "http",
+      "description": "Send GET /api/products/ with the Django test client.",
+      "method": "GET",
+      "path": "/api/products/"
+    },
+    "assertions": [
+      {
+        "key": "payload",
+        "description": "All products appear in ID order."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. All products appear in ID order.",
+    "concepts": [
+      "Many-to-many joins and distinct"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_repeat",
+    "title": "Repeating a tag parameter does not repeat products",
+    "purpose": "Repeated query values do not duplicate results.",
+    "arrange": "Stock a two-tag mug, a gift-only bag, and an untagged product.",
+    "act": {
+      "kind": "http",
+      "description": "Send GET /api/products/?tag=gift&tag=gift with the Django test client.",
+      "method": "GET",
+      "path": "/api/products/",
+      "params": {
+        "tag": [
+          "gift",
+          "gift"
+        ]
+      }
+    },
+    "assertions": [
+      {
+        "key": "payload",
+        "description": "Repeated query values do not duplicate results."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. Repeated query values do not duplicate results.",
+    "concepts": [
+      "Many-to-many joins and distinct"
+    ]
+  }
+]

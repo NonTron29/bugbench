@@ -1,0 +1,3 @@
+{
+  "posts/views.py": "from django.http import JsonResponse\nfrom django.shortcuts import get_object_or_404\n\nfrom .models import Book\n\n\ndef book_detail(request, pk):\n    book = Book.objects.first()\n    return JsonResponse({\"id\": book.pk, \"title\": book.title})\n"
+}

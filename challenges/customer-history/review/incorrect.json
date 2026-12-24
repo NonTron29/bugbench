@@ -1,0 +1,3 @@
+{
+  "posts/views.py": "from django.http import JsonResponse\n\nfrom .models import Customer\n\n\ndef customers(request):\n    customers = Customer.objects.order_by(\"pk\").prefetch_related(\"order_set\")\n    history = [{\"name\": row.name, \"totals\": [order.total for order in row.order_set.order_by(\"pk\")]} for row in customers]\n    return JsonResponse({\"customers\": history})\n"
+}

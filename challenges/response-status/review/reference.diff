@@ -1,0 +1,21 @@
+diff --git a/posts/views.py b/posts/views.py
+--- a/posts/views.py
++++ b/posts/views.py
+@@ -8,14 +8,14 @@
+     product = get_object_or_404(Product, pk=pk) if pk is not None else None
+     if request.method == "DELETE":
+         product.delete()
+-        return HttpResponse()
++        return HttpResponse(status=204)
+     if request.method in {"POST", "PUT"}:
+         name = (request.POST if request.method == "POST" else QueryDict(request.body)).get("name", "")
+         if not name.strip():
+-            return JsonResponse({"detail": "Name is required"})
++            return JsonResponse({"detail": "Name is required"}, status=400)
+         if product is None:
+             product = Product.objects.create(name=name)
+-            return JsonResponse({"id": product.pk, "name": product.name})
++            return JsonResponse({"id": product.pk, "name": product.name}, status=201)
+         product.name = name
+         product.save(update_fields=["name"])
+     return JsonResponse({"id": product.pk, "name": product.name})

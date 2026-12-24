@@ -1,0 +1,17 @@
+[
+  {
+    "level": 1,
+    "title": "Follow the request",
+    "text": "Trace the inventory write and find the conditions checked beforehand."
+  },
+  {
+    "level": 2,
+    "title": "Recall the Django behavior",
+    "text": "Inventory should change on a state transition. A repeated request sees the new state."
+  },
+  {
+    "level": 3,
+    "title": "Narrow the correction",
+    "text": "Short-circuit a cancelled order before the inventory update, while preserving the shipped-order check."
+  }
+]

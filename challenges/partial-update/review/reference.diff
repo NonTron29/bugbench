@@ -1,0 +1,12 @@
+diff --git a/posts/views.py b/posts/views.py
+--- a/posts/views.py
++++ b/posts/views.py
+@@ -16,7 +16,7 @@
+ def profile(request, pk):
+     profile = get_object_or_404(Profile, pk=pk)
+     if request.method == "PATCH":
+-        data = {"bio": "", **request.data}
++        data = request.data
+         serializer = ProfileSerializer(profile, data=data, partial=True)
+         serializer.is_valid(raise_exception=True)
+         serializer.save()

@@ -1,0 +1,17 @@
+[
+  {
+    "level": 1,
+    "title": "Follow the request",
+    "text": "Compare the response from the write request with a fresh read."
+  },
+  {
+    "level": 2,
+    "title": "Recall the Django behavior",
+    "text": "Assigning a field mutates the Python model instance. A fresh request loads another instance."
+  },
+  {
+    "level": 3,
+    "title": "Narrow the correction",
+    "text": "Inspect Model.save and its update_fields argument."
+  }
+]

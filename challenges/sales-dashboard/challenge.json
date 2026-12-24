@@ -1,0 +1,83 @@
+{
+  "slug": "sales-dashboard",
+  "version": 1,
+  "order": 15,
+  "title": "The sales dashboard counts unpaid orders",
+  "difficulty": "Medium",
+  "category": "Databases and ORM",
+  "tags": [
+    "Aggregation and empty groups"
+  ],
+  "skill": "Aggregation and empty groups",
+  "estimated_minutes": 25,
+  "report": "Finance reconciled settled regional totals with the dashboard. The dashboard includes yet-to-be-paid orders and shows null for empty reports.",
+  "actual_behavior": "Unpaid orders inflate the totals. Empty reports return null.",
+  "expected_behavior": "Sum only paid sales in the selected region. A region with no paid sales reports zero.",
+  "reproduction_steps": [
+    "Create mixed paid and unpaid West sales and a paid East sale.",
+    "Send GET /api/sales/?region=West.",
+    "Compare the result with this requirement. Sum only paid sales in the selected region. A region with no paid sales reports zero."
+  ],
+  "learning_objectives": [
+    "Aggregation and empty groups"
+  ],
+  "acceptance_criteria": [
+    "A region counts only its paid sales",
+    "A separate region keeps its own total",
+    "The dashboard can total every region",
+    "A region with no orders returns zero",
+    "A region with only unpaid orders returns zero",
+    "A paid zero-value order returns zero"
+  ],
+  "files": [
+    {
+      "path": "manage.py",
+      "editable": false
+    },
+    {
+      "path": "blog/settings.py",
+      "editable": false
+    },
+    {
+      "path": "blog/urls.py",
+      "editable": false
+    },
+    {
+      "path": "posts/models.py",
+      "editable": false
+    },
+    {
+      "path": "posts/urls.py",
+      "editable": false
+    },
+    {
+      "path": "posts/views.py",
+      "editable": true
+    },
+    {
+      "path": "posts/tests.py",
+      "editable": false
+    },
+    {
+      "path": "posts/assertions.py",
+      "editable": false
+    },
+    {
+      "path": "posts/migrations/0001_initial.py",
+      "editable": false
+    },
+    {
+      "path": "my_tests.py",
+      "editable": true,
+      "custom_test": true
+    }
+  ],
+  "expected_tests": [
+    "posts.tests.BehaviorTests.test_west",
+    "posts.tests.BehaviorTests.test_east",
+    "posts.tests.BehaviorTests.test_all",
+    "posts.tests.BehaviorTests.test_empty",
+    "posts.tests.BehaviorTests.test_unpaid",
+    "posts.tests.BehaviorTests.test_zero"
+  ]
+}

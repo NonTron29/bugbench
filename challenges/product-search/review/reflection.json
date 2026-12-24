@@ -1,0 +1,4 @@
+{
+  "question": "Why should the matching rule live in one place?",
+  "answer": "Two matching stages can disagree and make the final outcome depend on accidental implementation details."
+}

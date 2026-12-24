@@ -1,0 +1,87 @@
+{
+  "slug": "discount-redemption",
+  "version": 1,
+  "order": 19,
+  "title": "Retrying a discount reduces the total twice",
+  "difficulty": "Hard",
+  "category": "Application Logic",
+  "tags": [
+    "Idempotent business operations"
+  ],
+  "skill": "Idempotent business operations",
+  "estimated_minutes": 30,
+  "report": "A checkout client retried a discount request after losing its response. The shopper saw the same coupon take money off twice.",
+  "actual_behavior": "Repeated or different valid codes are applied to an already-discounted amount.",
+  "expected_behavior": "Apply one coupon to a cart. A replay with the same code returns the stored result. A different code after redemption returns 409.",
+  "reproduction_steps": [
+    "Apply WELCOME and immediately resend the same request.",
+    "Send POST /api/carts/1/discount/.",
+    "Compare the result with this requirement. Apply one coupon to a cart. A replay with the same code returns the stored result. A different code after redemption returns 409."
+  ],
+  "learning_objectives": [
+    "Idempotent business operations"
+  ],
+  "acceptance_criteria": [
+    "Replaying the same coupon leaves the total unchanged",
+    "An already-discounted cart rejects another coupon",
+    "First-time redemption stores the expected result",
+    "The redeemed code is stored with the total",
+    "Invalid coupons return 400",
+    "A coupon cannot create a negative total",
+    "A persisted replay returns the same amount",
+    "An unknown cart returns 404"
+  ],
+  "files": [
+    {
+      "path": "manage.py",
+      "editable": false
+    },
+    {
+      "path": "blog/settings.py",
+      "editable": false
+    },
+    {
+      "path": "blog/urls.py",
+      "editable": false
+    },
+    {
+      "path": "posts/models.py",
+      "editable": false
+    },
+    {
+      "path": "posts/urls.py",
+      "editable": false
+    },
+    {
+      "path": "posts/views.py",
+      "editable": true
+    },
+    {
+      "path": "posts/tests.py",
+      "editable": false
+    },
+    {
+      "path": "posts/assertions.py",
+      "editable": false
+    },
+    {
+      "path": "posts/migrations/0001_initial.py",
+      "editable": false
+    },
+    {
+      "path": "my_tests.py",
+      "editable": true,
+      "custom_test": true
+    }
+  ],
+  "expected_tests": [
+    "posts.tests.BehaviorTests.test_retry",
+    "posts.tests.BehaviorTests.test_different",
+    "posts.tests.BehaviorTests.test_first",
+    "posts.tests.BehaviorTests.test_persisted",
+    "posts.tests.BehaviorTests.test_invalid",
+    "posts.tests.BehaviorTests.test_zero",
+    "posts.tests.BehaviorTests.test_reopen",
+    "posts.tests.BehaviorTests.test_missing"
+  ]
+}

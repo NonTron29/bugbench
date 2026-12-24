@@ -1,0 +1,83 @@
+{
+  "slug": "product-pagination",
+  "version": 1,
+  "order": 10,
+  "title": "Products repeat between consecutive pages",
+  "difficulty": "Medium",
+  "category": "REST APIs",
+  "tags": [
+    "Pagination offsets and stable ordering"
+  ],
+  "skill": "Pagination offsets and stable ordering",
+  "estimated_minutes": 15,
+  "report": "QA compared pages one and two of the stock list. The last item on page one appears again on page two.",
+  "actual_behavior": "Page two starts one item too early.",
+  "expected_behavior": "Return three products per page in ascending ID order with no overlap. Out-of-range pages return an empty list.",
+  "reproduction_steps": [
+    "Create IDs 1–7 in reverse order for three-item pages.",
+    "Send GET /api/products/?page=1.",
+    "Compare the result with this requirement. Return three products per page in ascending ID order with no overlap. Out-of-range pages return an empty list."
+  ],
+  "learning_objectives": [
+    "Pagination offsets and stable ordering"
+  ],
+  "acceptance_criteria": [
+    "The first page starts at the beginning",
+    "The second page begins after the first three records",
+    "The final page includes the last record",
+    "An out-of-range page is empty",
+    "A page number below one is rejected",
+    "A distant page is empty"
+  ],
+  "files": [
+    {
+      "path": "manage.py",
+      "editable": false
+    },
+    {
+      "path": "blog/settings.py",
+      "editable": false
+    },
+    {
+      "path": "blog/urls.py",
+      "editable": false
+    },
+    {
+      "path": "posts/models.py",
+      "editable": false
+    },
+    {
+      "path": "posts/urls.py",
+      "editable": false
+    },
+    {
+      "path": "posts/views.py",
+      "editable": true
+    },
+    {
+      "path": "posts/tests.py",
+      "editable": false
+    },
+    {
+      "path": "posts/assertions.py",
+      "editable": false
+    },
+    {
+      "path": "posts/migrations/0001_initial.py",
+      "editable": false
+    },
+    {
+      "path": "my_tests.py",
+      "editable": true,
+      "custom_test": true
+    }
+  ],
+  "expected_tests": [
+    "posts.tests.BehaviorTests.test_first",
+    "posts.tests.BehaviorTests.test_second",
+    "posts.tests.BehaviorTests.test_tail",
+    "posts.tests.BehaviorTests.test_beyond",
+    "posts.tests.BehaviorTests.test_invalid",
+    "posts.tests.BehaviorTests.test_far"
+  ]
+}

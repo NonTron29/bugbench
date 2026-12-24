@@ -1,0 +1,12 @@
+diff --git a/posts/views.py b/posts/views.py
+--- a/posts/views.py
++++ b/posts/views.py
+@@ -5,7 +5,7 @@
+ 
+ 
+ def detail(request, article_id):
+-    article = Article.objects.order_by("pk").first()
++    article = Article.objects.filter(pk=article_id).first()
+     if article is None:
+         return JsonResponse({"detail": "Missing article"}, status=404)
+     return JsonResponse({"id": article.pk, "headline": article.headline})

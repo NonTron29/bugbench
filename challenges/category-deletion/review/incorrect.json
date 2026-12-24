@@ -1,0 +1,3 @@
+{
+  "posts/views.py": "from django.http import HttpResponse\nfrom django.shortcuts import get_object_or_404\n\nfrom .models import Category\n\n\ndef category(request, pk):\n    if request.method != \"DELETE\":\n        return HttpResponse(status=405)\n    get_object_or_404(Category, pk=pk)\n    return HttpResponse(status=204)\n"
+}

@@ -5,11 +5,12 @@ test('browse a real challenge and use the workspace', async ({ page }, testInfo)
   const seededRun = process.env.BUGBENCH_BROWSER_RUN === '1'
   const title = 'Draft posts appear in the public feed'
   await page.goto('/')
+  const { total } = await (await page.request.get("/api/challenges/")).json() as { total: number }
   await expect(page.getByRole('heading', { name: 'Challenges' })).toBeVisible()
-  await expect(page.getByText('0 of 1 solved')).toBeVisible()
-  await expect(page.getByRole('table', { name: 'Challenges' }).locator('tbody tr')).toHaveCount(1)
+  await expect(page.getByText(`0 of ${total} solved`)).toBeVisible()
+  await expect(page.getByRole('table', { name: 'Challenges' }).locator('tbody tr')).toHaveCount(total)
   await page.screenshot({ path: testInfo.outputPath('library.png') })
-  await page.getByRole('link', { name: seededRun ? 'Resume' : 'Start', exact: true }).click()
+  await page.getByRole('row', { name: new RegExp(title) }).getByRole('link', { name: seededRun ? 'Resume' : 'Start', exact: true }).click()
   await expect(page).toHaveURL(/challenges\/public-feed/)
   await expect(page.getByRole('heading', { name: title, level: 1 })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Expected behavior' })).toBeVisible()

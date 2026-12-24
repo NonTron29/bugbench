@@ -1,0 +1,94 @@
+[
+  {
+    "id": "posts.tests.BehaviorTests.test_unknown",
+    "title": "A removed book returns HTTP 404",
+    "purpose": "A numeric ID with no matching row returns 404.",
+    "arrange": "Create one remaining book, then request a different numeric ID.",
+    "act": {
+      "kind": "http",
+      "description": "Send GET /api/books/99/ with the Django test client.",
+      "method": "GET",
+      "path": "/api/books/99/"
+    },
+    "assertions": [
+      {
+        "key": "status",
+        "description": "A numeric ID with no matching row returns 404."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. A numeric ID with no matching row returns 404.",
+    "concepts": [
+      "Object retrieval and HTTP 404"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_matching",
+    "title": "An existing ID returns the matching record",
+    "purpose": "The payload identifies the second book.",
+    "arrange": "Create two books with explicit IDs.",
+    "act": {
+      "kind": "http",
+      "description": "Send GET /api/books/2/ with the Django test client.",
+      "method": "GET",
+      "path": "/api/books/2/"
+    },
+    "assertions": [
+      {
+        "key": "status",
+        "description": "The request succeeds."
+      },
+      {
+        "key": "body",
+        "description": "The payload identifies the second book."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. The payload identifies the second book.",
+    "concepts": [
+      "Object retrieval and HTTP 404"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_malformed",
+    "title": "A nonnumeric identifier returns HTTP 404",
+    "purpose": "The URL rejects a nonnumeric ID.",
+    "arrange": "Keep a valid book in the database.",
+    "act": {
+      "kind": "http",
+      "description": "Send GET /api/books/abc/ with the Django test client.",
+      "method": "GET",
+      "path": "/api/books/abc/"
+    },
+    "assertions": [
+      {
+        "key": "status",
+        "description": "The URL rejects a nonnumeric ID."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. The URL rejects a nonnumeric ID.",
+    "concepts": [
+      "Object retrieval and HTTP 404"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_empty",
+    "title": "An empty catalog returns HTTP 404",
+    "purpose": "An empty database still handles the request as a missing book.",
+    "arrange": "Start with an empty book table.",
+    "act": {
+      "kind": "http",
+      "description": "Send GET /api/books/1/ with the Django test client.",
+      "method": "GET",
+      "path": "/api/books/1/"
+    },
+    "assertions": [
+      {
+        "key": "status",
+        "description": "An empty database still handles the request as a missing book."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. An empty database still handles the request as a missing book.",
+    "concepts": [
+      "Object retrieval and HTTP 404"
+    ]
+  }
+]

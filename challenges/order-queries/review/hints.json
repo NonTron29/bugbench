@@ -1,0 +1,17 @@
+[
+  {
+    "level": 1,
+    "title": "Follow the request",
+    "text": "Follow the list comprehension and identify which attribute reads another model."
+  },
+  {
+    "level": 2,
+    "title": "Recall the Django behavior",
+    "text": "A forward foreign key loads on first access unless the related row is already loaded."
+  },
+  {
+    "level": 3,
+    "title": "Narrow the correction",
+    "text": "Explore select_related for joining the customer into the initial order query."
+  }
+]

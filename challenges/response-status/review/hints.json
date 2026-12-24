@@ -1,0 +1,17 @@
+[
+  {
+    "level": 1,
+    "title": "Follow the request",
+    "text": "Inspect the response objects created on each branch of the view."
+  },
+  {
+    "level": 2,
+    "title": "Recall the Django behavior",
+    "text": "HTTP responses default to 200. Creation, no-content success, and invalid input have distinct meanings."
+  },
+  {
+    "level": 3,
+    "title": "Narrow the correction",
+    "text": "Set 201 on successful creation, 204 on an empty delete response, and 400 on the validation error."
+  }
+]

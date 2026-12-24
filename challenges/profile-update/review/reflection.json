@@ -1,0 +1,4 @@
+{
+  "question": "Why did the response appear correct even though the next request was wrong?",
+  "answer": "The response used the modified Python object while the next request read the unchanged row."
+}

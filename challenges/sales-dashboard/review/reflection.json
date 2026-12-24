@@ -1,0 +1,4 @@
+{
+  "question": "Why test an empty group separately from a group that sums to zero?",
+  "answer": "The query evaluates the two conditions differently even though the API contract makes their totals equal."
+}

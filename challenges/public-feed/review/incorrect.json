@@ -1,0 +1,3 @@
+{
+  "posts/views.py": "from django.http import JsonResponse\n\n\ndef public_feed(request):\n    return JsonResponse({\"posts\": []})\n"
+}

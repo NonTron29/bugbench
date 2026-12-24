@@ -1,0 +1,142 @@
+[
+  {
+    "id": "posts.tests.BehaviorTests.test_one_query",
+    "title": "One order takes one database query",
+    "purpose": "The request issues exactly 1 queries.",
+    "arrange": "Create one customer and one order.",
+    "act": {
+      "kind": "http",
+      "description": "Send GET /api/orders/ with the Django test client.",
+      "method": "GET",
+      "path": "/api/orders/"
+    },
+    "assertions": [
+      {
+        "key": "status",
+        "description": "The endpoint returns HTTP 200."
+      },
+      {
+        "key": "queries",
+        "description": "The request issues exactly 1 queries."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. The request issues exactly 1 queries.",
+    "concepts": [
+      "Foreign-key query counts"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_many_query",
+    "title": "Twenty orders still take one database query",
+    "purpose": "The request issues exactly 1 queries.",
+    "arrange": "Create twenty distinct customer and order pairs.",
+    "act": {
+      "kind": "http",
+      "description": "Send GET /api/orders/ with the Django test client.",
+      "method": "GET",
+      "path": "/api/orders/"
+    },
+    "assertions": [
+      {
+        "key": "status",
+        "description": "The endpoint returns HTTP 200."
+      },
+      {
+        "key": "queries",
+        "description": "The request issues exactly 1 queries."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. The request issues exactly 1 queries.",
+    "concepts": [
+      "Foreign-key query counts"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_all_rows",
+    "title": "The response preserves all twenty records",
+    "purpose": "Every row contains the matching customer and total in ID order.",
+    "arrange": "Create twenty pairs with different totals.",
+    "act": {
+      "kind": "http",
+      "description": "Send GET /api/orders/ with the Django test client.",
+      "method": "GET",
+      "path": "/api/orders/"
+    },
+    "assertions": [
+      {
+        "key": "payload",
+        "description": "Every row contains the matching customer and total in ID order."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. Every row contains the matching customer and total in ID order.",
+    "concepts": [
+      "Foreign-key query counts"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_empty",
+    "title": "The empty order list is valid",
+    "purpose": "The result is an empty list.",
+    "arrange": "Create no orders.",
+    "act": {
+      "kind": "http",
+      "description": "Send GET /api/orders/ with the Django test client.",
+      "method": "GET",
+      "path": "/api/orders/"
+    },
+    "assertions": [
+      {
+        "key": "payload",
+        "description": "The result is an empty list."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. The result is an empty list.",
+    "concepts": [
+      "Foreign-key query counts"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_shared",
+    "title": "Two orders from one customer both appear",
+    "purpose": "The response retains both orders.",
+    "arrange": "Create one customer with two orders.",
+    "act": {
+      "kind": "http",
+      "description": "Send GET /api/orders/ with the Django test client.",
+      "method": "GET",
+      "path": "/api/orders/"
+    },
+    "assertions": [
+      {
+        "key": "payload",
+        "description": "The response retains both orders."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. The response retains both orders.",
+    "concepts": [
+      "Foreign-key query counts"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_no_orders",
+    "title": "Customers with no orders are omitted",
+    "purpose": "The endpoint lists orders only.",
+    "arrange": "Create one customer and no orders.",
+    "act": {
+      "kind": "http",
+      "description": "Send GET /api/orders/ with the Django test client.",
+      "method": "GET",
+      "path": "/api/orders/"
+    },
+    "assertions": [
+      {
+        "key": "payload",
+        "description": "The endpoint lists orders only."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. The endpoint lists orders only.",
+    "concepts": [
+      "Foreign-key query counts"
+    ]
+  }
+]

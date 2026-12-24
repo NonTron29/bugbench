@@ -1,0 +1,9 @@
+diff --git a/posts/models.py b/posts/models.py
+--- a/posts/models.py
++++ b/posts/models.py
+@@ -7,4 +7,4 @@
+ 
+ class Product(models.Model):
+     name = models.CharField(max_length=120)
+-    category = models.ForeignKey(Category, null=True, on_delete=models.CASCADE)
++    category = models.ForeignKey(Category, null=True, on_delete=models.SET_NULL)

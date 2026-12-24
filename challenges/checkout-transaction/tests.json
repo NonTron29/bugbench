@@ -1,0 +1,313 @@
+[
+  {
+    "id": "posts.tests.BehaviorTests.test_rollback_order",
+    "title": "A rejected checkout leaves no new order",
+    "purpose": "No partial order is committed.",
+    "arrange": "Stock both products, but request too many of the second.",
+    "act": {
+      "kind": "http",
+      "description": "Send POST /api/checkout/ with the Django test client.",
+      "method": "POST",
+      "path": "/api/checkout/",
+      "body": {
+        "reference": "X9",
+        "items": [
+          {
+            "product": 1,
+            "quantity": 2
+          },
+          {
+            "product": 2,
+            "quantity": 4
+          }
+        ]
+      },
+      "headers": {
+        "Content-Type": "application/json"
+      }
+    },
+    "assertions": [
+      {
+        "key": "status",
+        "description": "The endpoint returns HTTP 409."
+      },
+      {
+        "key": "payload",
+        "description": "No partial order is committed."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. No partial order is committed.",
+    "concepts": [
+      "Atomic transactions and rollback"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_rollback_stock",
+    "title": "A rejected checkout restores stock already decremented",
+    "purpose": "Both products keep their original stock.",
+    "arrange": "Provide stock for the first line but not the second.",
+    "act": {
+      "kind": "http",
+      "description": "Send POST /api/checkout/ with the Django test client.",
+      "method": "POST",
+      "path": "/api/checkout/",
+      "body": {
+        "reference": "X9",
+        "items": [
+          {
+            "product": 1,
+            "quantity": 2
+          },
+          {
+            "product": 2,
+            "quantity": 4
+          }
+        ]
+      },
+      "headers": {
+        "Content-Type": "application/json"
+      }
+    },
+    "assertions": [
+      {
+        "key": "status",
+        "description": "The endpoint returns HTTP 409."
+      },
+      {
+        "key": "payload",
+        "description": "Both products keep their original stock."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. Both products keep their original stock.",
+    "concepts": [
+      "Atomic transactions and rollback"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_rollback_lines",
+    "title": "A rejected checkout leaves no partial lines",
+    "purpose": "No partial line is committed.",
+    "arrange": "Request one available and one unavailable quantity.",
+    "act": {
+      "kind": "http",
+      "description": "Send POST /api/checkout/ with the Django test client.",
+      "method": "POST",
+      "path": "/api/checkout/",
+      "body": {
+        "reference": "X9",
+        "items": [
+          {
+            "product": 1,
+            "quantity": 2
+          },
+          {
+            "product": 2,
+            "quantity": 4
+          }
+        ]
+      },
+      "headers": {
+        "Content-Type": "application/json"
+      }
+    },
+    "assertions": [
+      {
+        "key": "payload",
+        "description": "No partial line is committed."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. No partial line is committed.",
+    "concepts": [
+      "Atomic transactions and rollback"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_success",
+    "title": "A successful checkout commits the header and both lines",
+    "purpose": "Both expected lines are stored.",
+    "arrange": "Stock enough of both requested products.",
+    "act": {
+      "kind": "http",
+      "description": "Send POST /api/checkout/ with the Django test client.",
+      "method": "POST",
+      "path": "/api/checkout/",
+      "body": {
+        "reference": "X9",
+        "items": [
+          {
+            "product": 1,
+            "quantity": 2
+          },
+          {
+            "product": 2,
+            "quantity": 1
+          }
+        ]
+      },
+      "headers": {
+        "Content-Type": "application/json"
+      }
+    },
+    "assertions": [
+      {
+        "key": "status",
+        "description": "The endpoint returns HTTP 201."
+      },
+      {
+        "key": "payload",
+        "description": "Both expected lines are stored."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. Both expected lines are stored.",
+    "concepts": [
+      "Atomic transactions and rollback"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_decrement",
+    "title": "Successful checkout decrements each stock count",
+    "purpose": "Only the purchased quantities are removed.",
+    "arrange": "Stock coats and hats, then purchase both.",
+    "act": {
+      "kind": "http",
+      "description": "Send POST /api/checkout/ with the Django test client.",
+      "method": "POST",
+      "path": "/api/checkout/",
+      "body": {
+        "reference": "X9",
+        "items": [
+          {
+            "product": 1,
+            "quantity": 2
+          },
+          {
+            "product": 2,
+            "quantity": 1
+          }
+        ]
+      },
+      "headers": {
+        "Content-Type": "application/json"
+      }
+    },
+    "assertions": [
+      {
+        "key": "payload",
+        "description": "Only the purchased quantities are removed."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. Only the purchased quantities are removed.",
+    "concepts": [
+      "Atomic transactions and rollback"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_missing",
+    "title": "A missing product rejects the order without leaving records",
+    "purpose": "The missing item leaves no order.",
+    "arrange": "Stock only known items and request an unknown ID.",
+    "act": {
+      "kind": "http",
+      "description": "Send POST /api/checkout/ with the Django test client.",
+      "method": "POST",
+      "path": "/api/checkout/",
+      "body": {
+        "reference": "X9",
+        "items": [
+          {
+            "product": 99,
+            "quantity": 1
+          }
+        ]
+      },
+      "headers": {
+        "Content-Type": "application/json"
+      }
+    },
+    "assertions": [
+      {
+        "key": "status",
+        "description": "The endpoint returns HTTP 409."
+      },
+      {
+        "key": "payload",
+        "description": "The missing item leaves no order."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. The missing item leaves no order.",
+    "concepts": [
+      "Atomic transactions and rollback"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_existing",
+    "title": "Rollback preserves unrelated orders with the same reference",
+    "purpose": "The earlier order survives and the new order is rolled back.",
+    "arrange": "Create an earlier order whose reference matches the incoming label.",
+    "act": {
+      "kind": "http",
+      "description": "Send POST /api/checkout/ with the Django test client.",
+      "method": "POST",
+      "path": "/api/checkout/",
+      "body": {
+        "reference": "X9",
+        "items": [
+          {
+            "product": 1,
+            "quantity": 2
+          },
+          {
+            "product": 2,
+            "quantity": 4
+          }
+        ]
+      },
+      "headers": {
+        "Content-Type": "application/json"
+      }
+    },
+    "assertions": [
+      {
+        "key": "payload",
+        "description": "The earlier order survives and the new order is rolled back."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. The earlier order survives and the new order is rolled back.",
+    "concepts": [
+      "Atomic transactions and rollback"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_empty",
+    "title": "An empty checkout is rejected without creating rows",
+    "purpose": "There is no order for an empty cart.",
+    "arrange": "Send an empty cart.",
+    "act": {
+      "kind": "http",
+      "description": "Send POST /api/checkout/ with the Django test client.",
+      "method": "POST",
+      "path": "/api/checkout/",
+      "body": {
+        "reference": "X9",
+        "items": []
+      },
+      "headers": {
+        "Content-Type": "application/json"
+      }
+    },
+    "assertions": [
+      {
+        "key": "status",
+        "description": "The endpoint returns HTTP 400."
+      },
+      {
+        "key": "payload",
+        "description": "There is no order for an empty cart."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. There is no order for an empty cart.",
+    "concepts": [
+      "Atomic transactions and rollback"
+    ]
+  }
+]

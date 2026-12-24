@@ -1,0 +1,160 @@
+[
+  {
+    "id": "posts.tests.BehaviorTests.test_name",
+    "title": "Name-only PATCH preserves the biography",
+    "purpose": "The omitted biography is unchanged.",
+    "arrange": "Create a profile with a biography and send a new name.",
+    "act": {
+      "kind": "http",
+      "description": "Send PATCH /api/profiles/1/ with the Django test client.",
+      "method": "PATCH",
+      "path": "/api/profiles/1/",
+      "body": {
+        "name": "Lee"
+      },
+      "headers": {
+        "Content-Type": "application/json"
+      }
+    },
+    "assertions": [
+      {
+        "key": "status",
+        "description": "The endpoint returns HTTP 200."
+      },
+      {
+        "key": "payload",
+        "description": "The omitted biography is unchanged."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. The omitted biography is unchanged.",
+    "concepts": [
+      "Partial serializer updates"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_empty",
+    "title": "An empty PATCH preserves the biography",
+    "purpose": "An empty patch preserves stored fields.",
+    "arrange": "Send an empty JSON object.",
+    "act": {
+      "kind": "http",
+      "description": "Send PATCH /api/profiles/1/ with the Django test client.",
+      "method": "PATCH",
+      "path": "/api/profiles/1/",
+      "body": {},
+      "headers": {
+        "Content-Type": "application/json"
+      }
+    },
+    "assertions": [
+      {
+        "key": "status",
+        "description": "The endpoint returns HTTP 200."
+      },
+      {
+        "key": "payload",
+        "description": "An empty patch preserves stored fields."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. An empty patch preserves stored fields.",
+    "concepts": [
+      "Partial serializer updates"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_clear",
+    "title": "An explicitly empty biography is saved",
+    "purpose": "Explicit empty values are accepted.",
+    "arrange": "Send an empty biography explicitly.",
+    "act": {
+      "kind": "http",
+      "description": "Send PATCH /api/profiles/1/ with the Django test client.",
+      "method": "PATCH",
+      "path": "/api/profiles/1/",
+      "body": {
+        "bio": ""
+      },
+      "headers": {
+        "Content-Type": "application/json"
+      }
+    },
+    "assertions": [
+      {
+        "key": "status",
+        "description": "The endpoint returns HTTP 200."
+      },
+      {
+        "key": "payload",
+        "description": "Explicit empty values are accepted."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. Explicit empty values are accepted.",
+    "concepts": [
+      "Partial serializer updates"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_edit",
+    "title": "A biography-only PATCH saves the new biography",
+    "purpose": "The replacement is persisted.",
+    "arrange": "Send a replacement biography.",
+    "act": {
+      "kind": "http",
+      "description": "Send PATCH /api/profiles/1/ with the Django test client.",
+      "method": "PATCH",
+      "path": "/api/profiles/1/",
+      "body": {
+        "bio": "Writer"
+      },
+      "headers": {
+        "Content-Type": "application/json"
+      }
+    },
+    "assertions": [
+      {
+        "key": "status",
+        "description": "The endpoint returns HTTP 200."
+      },
+      {
+        "key": "payload",
+        "description": "The replacement is persisted."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. The replacement is persisted.",
+    "concepts": [
+      "Partial serializer updates"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_invalid",
+    "title": "An invalid name does not change stored data",
+    "purpose": "An invalid patch preserves stored fields.",
+    "arrange": "Send a blank name.",
+    "act": {
+      "kind": "http",
+      "description": "Send PATCH /api/profiles/1/ with the Django test client.",
+      "method": "PATCH",
+      "path": "/api/profiles/1/",
+      "body": {
+        "name": ""
+      },
+      "headers": {
+        "Content-Type": "application/json"
+      }
+    },
+    "assertions": [
+      {
+        "key": "status",
+        "description": "The endpoint returns HTTP 400."
+      },
+      {
+        "key": "payload",
+        "description": "An invalid patch preserves stored fields."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. An invalid patch preserves stored fields.",
+    "concepts": [
+      "Partial serializer updates"
+    ]
+  }
+]

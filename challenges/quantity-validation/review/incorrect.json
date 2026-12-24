@@ -1,0 +1,3 @@
+{
+  "posts/views.py": "from rest_framework import serializers\nfrom rest_framework.decorators import api_view\nfrom rest_framework.response import Response\n\n\nclass QuantitySerializer(serializers.Serializer):\n    quantity = serializers.IntegerField(min_value=0)\n\n\n@api_view([\"POST\"])\ndef quantity(request):\n    data = QuantitySerializer(data=request.data)\n    data.is_valid(raise_exception=True)\n    return Response(data.validated_data, status=201)\n"
+}

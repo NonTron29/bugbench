@@ -5,10 +5,13 @@ __pycache__/
 *.sqlite3
 *.sqlite3-*
 .env
+.env.*
+!.env.example
 node_modules/
 dist/
 playwright-report/
 test-results/
+/frontend/coverage/
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
@@ -232,4 +235,3 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
->>>>>>> d2f51a403583d194f5bc2796f5b2f9c22a22c388

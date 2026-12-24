@@ -5,7 +5,8 @@ export default defineConfig({
   testMatch: '**/*.spec.ts',
   timeout: 30_000,
   workers: 1,
-  outputDir: process.env.BUGBENCH_PERSONAL_TESTS === '1' ? 'test-results/personal-tests'
+  outputDir: process.env.BUGBENCH_CURRICULUM === '1' ? 'test-results/curriculum'
+    : process.env.BUGBENCH_PERSONAL_TESTS === '1' ? 'test-results/personal-tests'
     : process.env.BUGBENCH_EXPLORER === '1' ? 'test-results/explorer'
     : process.env.BUGBENCH_LEARNING_STAGE
     ? `test-results/learning-${process.env.BUGBENCH_LEARNING_STAGE}`

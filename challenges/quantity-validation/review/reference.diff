@@ -1,0 +1,12 @@
+diff --git a/posts/views.py b/posts/views.py
+--- a/posts/views.py
++++ b/posts/views.py
+@@ -4,7 +4,7 @@
+ 
+ 
+ class QuantitySerializer(serializers.Serializer):
+-    quantity = serializers.IntegerField()
++    quantity = serializers.IntegerField(min_value=1)
+ 
+ 
+ @api_view(["POST"])

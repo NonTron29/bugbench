@@ -1,0 +1,17 @@
+[
+  {
+    "level": 1,
+    "title": "Follow the request",
+    "text": "Find the state that already records which discount was applied."
+  },
+  {
+    "level": 2,
+    "title": "Recall the Django behavior",
+    "text": "A retry can be the same business operation even though it is a second HTTP request."
+  },
+  {
+    "level": 3,
+    "title": "Narrow the correction",
+    "text": "Distinguish a replay of the recorded code from a request for another coupon before changing the amount."
+  }
+]

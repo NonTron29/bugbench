@@ -1,0 +1,79 @@
+{
+  "slug": "product-search",
+  "version": 1,
+  "order": 3,
+  "title": "Product search misses matches with different capitalization",
+  "difficulty": "Easy",
+  "category": "Django Fundamentals",
+  "tags": [
+    "Case-insensitive ORM lookups"
+  ],
+  "skill": "Case-insensitive ORM lookups",
+  "estimated_minutes": 15,
+  "report": "Support received a report that a customer could find Summit Mug by pasting its exact capitalization, but typing summit showed no results.",
+  "actual_behavior": "A lowercase keyword misses a capitalized name.",
+  "expected_behavior": "Search returns products whose names contain the term regardless of casing. Blank search lists the catalog in ID order.",
+  "reproduction_steps": [
+    "Stock Summit Mug and Trail Flask.",
+    "Send GET /api/products/?q=summit.",
+    "Compare the result with this requirement. Search returns products whose names contain the term regardless of casing. Blank search lists the catalog in ID order."
+  ],
+  "learning_objectives": [
+    "Case-insensitive ORM lookups"
+  ],
+  "acceptance_criteria": [
+    "Lowercase search matches a capitalized product",
+    "A capitalized substring still selects the matching product",
+    "An unrelated term returns an empty result",
+    "Blank search returns the catalog in ID order"
+  ],
+  "files": [
+    {
+      "path": "manage.py",
+      "editable": false
+    },
+    {
+      "path": "blog/settings.py",
+      "editable": false
+    },
+    {
+      "path": "blog/urls.py",
+      "editable": false
+    },
+    {
+      "path": "posts/models.py",
+      "editable": false
+    },
+    {
+      "path": "posts/urls.py",
+      "editable": false
+    },
+    {
+      "path": "posts/views.py",
+      "editable": true
+    },
+    {
+      "path": "posts/tests.py",
+      "editable": false
+    },
+    {
+      "path": "posts/assertions.py",
+      "editable": false
+    },
+    {
+      "path": "posts/migrations/0001_initial.py",
+      "editable": false
+    },
+    {
+      "path": "my_tests.py",
+      "editable": true,
+      "custom_test": true
+    }
+  ],
+  "expected_tests": [
+    "posts.tests.BehaviorTests.test_lowercase",
+    "posts.tests.BehaviorTests.test_exact",
+    "posts.tests.BehaviorTests.test_missing",
+    "posts.tests.BehaviorTests.test_blank"
+  ]
+}

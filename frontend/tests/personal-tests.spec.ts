@@ -5,6 +5,7 @@ test('write and run personal tests without changing the locked suite or earning 
   test.setTimeout(60_000)
 
   await page.goto('/challenges/public-feed')
+  const { total } = await (await page.request.get("/api/challenges/")).json() as { total: number }
   const tabs = (name: string) => page.getByRole('tab', { name, exact: true })
   const explorer = page.getByRole('region', { name: 'Test explorer' })
   await tabs('Tests').click()
@@ -34,7 +35,7 @@ test('write and run personal tests without changing the locked suite or earning 
   await personal.getByRole('button', { name: 'Run my tests', exact: true }).click()
   await expect(page.getByText('1 of 1 tests passed', { exact: true })).toBeVisible({ timeout: 15_000 })
   await expect(results.getByText('test_my_feed_response', { exact: true })).toBeVisible()
-  await expect(page.getByText('0 of 1 solved', { exact: true })).toBeVisible()
+  await expect(page.getByText(`0 of ${total} solved`, { exact: true })).toBeVisible()
 
   await page.reload()
   await expect(page.getByText('1 of 1 tests passed', { exact: true })).toBeVisible()
@@ -47,5 +48,5 @@ test('write and run personal tests without changing the locked suite or earning 
   await expect(results.getByText('test_my_feed_response', { exact: true })).toHaveCount(0)
   await tabs('History').click()
   await expect(page.getByRole('row', { name: /Attempt 1.*My tests/ })).toBeVisible()
-  await expect(page.getByText('0 of 1 solved', { exact: true })).toBeVisible()
+  await expect(page.getByText(`0 of ${total} solved`, { exact: true })).toBeVisible()
 })

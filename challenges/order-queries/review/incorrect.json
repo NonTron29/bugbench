@@ -1,0 +1,3 @@
+{
+  "posts/views.py": "from django.http import JsonResponse\n\nfrom .models import Order\n\n\ndef orders(request):\n    orders = Order.objects.order_by(\"pk\")[:1]\n    data = [{\"id\": order.pk, \"customer\": order.customer.name, \"total\": order.total} for order in orders]\n    return JsonResponse({\"orders\": data})\n"
+}

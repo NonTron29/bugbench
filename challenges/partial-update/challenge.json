@@ -1,0 +1,81 @@
+{
+  "slug": "partial-update",
+  "version": 1,
+  "order": 8,
+  "title": "PATCH clears fields that were left out",
+  "difficulty": "Easy",
+  "category": "REST APIs",
+  "tags": [
+    "Partial serializer updates"
+  ],
+  "skill": "Partial serializer updates",
+  "estimated_minutes": 15,
+  "report": "An account settings client sent only a new display name. The next read showed that the profile’s biography was erased.",
+  "actual_behavior": "A PATCH without bio overwrites the saved biography with an empty string.",
+  "expected_behavior": "Update only fields present in PATCH. Permit an explicitly empty biography.",
+  "reproduction_steps": [
+    "Create a profile with a biography and send a new name.",
+    "Send PATCH /api/profiles/1/.",
+    "Compare the result with this requirement. Update only fields present in PATCH. Permit an explicitly empty biography."
+  ],
+  "learning_objectives": [
+    "Partial serializer updates"
+  ],
+  "acceptance_criteria": [
+    "Name-only PATCH preserves the biography",
+    "An empty PATCH preserves the biography",
+    "An explicitly empty biography is saved",
+    "A biography-only PATCH saves the new biography",
+    "An invalid name does not change stored data"
+  ],
+  "files": [
+    {
+      "path": "manage.py",
+      "editable": false
+    },
+    {
+      "path": "blog/settings.py",
+      "editable": false
+    },
+    {
+      "path": "blog/urls.py",
+      "editable": false
+    },
+    {
+      "path": "posts/models.py",
+      "editable": false
+    },
+    {
+      "path": "posts/urls.py",
+      "editable": false
+    },
+    {
+      "path": "posts/views.py",
+      "editable": true
+    },
+    {
+      "path": "posts/tests.py",
+      "editable": false
+    },
+    {
+      "path": "posts/assertions.py",
+      "editable": false
+    },
+    {
+      "path": "posts/migrations/0001_initial.py",
+      "editable": false
+    },
+    {
+      "path": "my_tests.py",
+      "editable": true,
+      "custom_test": true
+    }
+  ],
+  "expected_tests": [
+    "posts.tests.BehaviorTests.test_name",
+    "posts.tests.BehaviorTests.test_empty",
+    "posts.tests.BehaviorTests.test_clear",
+    "posts.tests.BehaviorTests.test_edit",
+    "posts.tests.BehaviorTests.test_invalid"
+  ]
+}

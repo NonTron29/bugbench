@@ -1,0 +1,142 @@
+[
+  {
+    "id": "posts.tests.BehaviorTests.test_one",
+    "title": "One customer uses at most two queries",
+    "purpose": "The request issues at most two queries.",
+    "arrange": "Create one customer with one order.",
+    "act": {
+      "kind": "http",
+      "description": "Send GET /api/customers/ with the Django test client.",
+      "method": "GET",
+      "path": "/api/customers/"
+    },
+    "assertions": [
+      {
+        "key": "status",
+        "description": "The endpoint returns HTTP 200."
+      },
+      {
+        "key": "queries",
+        "description": "The request issues at most two queries."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. The request issues at most two queries.",
+    "concepts": [
+      "Reverse relationship prefetching"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_many",
+    "title": "Eight customer histories still use at most two queries",
+    "purpose": "The request issues at most two queries.",
+    "arrange": "Create eight customers with distinct orders.",
+    "act": {
+      "kind": "http",
+      "description": "Send GET /api/customers/ with the Django test client.",
+      "method": "GET",
+      "path": "/api/customers/"
+    },
+    "assertions": [
+      {
+        "key": "status",
+        "description": "The endpoint returns HTTP 200."
+      },
+      {
+        "key": "queries",
+        "description": "The request issues at most two queries."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. The request issues at most two queries.",
+    "concepts": [
+      "Reverse relationship prefetching"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_payload",
+    "title": "Every customer has the correct purchase total",
+    "purpose": "The response preserves each distinct relationship.",
+    "arrange": "Create eight customers with distinct totals.",
+    "act": {
+      "kind": "http",
+      "description": "Send GET /api/customers/ with the Django test client.",
+      "method": "GET",
+      "path": "/api/customers/"
+    },
+    "assertions": [
+      {
+        "key": "payload",
+        "description": "The response preserves each distinct relationship."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. The response preserves each distinct relationship.",
+    "concepts": [
+      "Reverse relationship prefetching"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_empty",
+    "title": "An empty customer table yields an empty result",
+    "purpose": "No customer records appear.",
+    "arrange": "Do not create customers.",
+    "act": {
+      "kind": "http",
+      "description": "Send GET /api/customers/ with the Django test client.",
+      "method": "GET",
+      "path": "/api/customers/"
+    },
+    "assertions": [
+      {
+        "key": "payload",
+        "description": "No customer records appear."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. No customer records appear.",
+    "concepts": [
+      "Reverse relationship prefetching"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_no_orders",
+    "title": "A customer without orders is still listed",
+    "purpose": "The customer has an empty purchase history.",
+    "arrange": "Create a customer without purchases.",
+    "act": {
+      "kind": "http",
+      "description": "Send GET /api/customers/ with the Django test client.",
+      "method": "GET",
+      "path": "/api/customers/"
+    },
+    "assertions": [
+      {
+        "key": "payload",
+        "description": "The customer has an empty purchase history."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. The customer has an empty purchase history.",
+    "concepts": [
+      "Reverse relationship prefetching"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_order",
+    "title": "Multiple purchases retain ID order",
+    "purpose": "Purchases follow their IDs.",
+    "arrange": "Create two orders with explicit IDs in reverse insertion order.",
+    "act": {
+      "kind": "http",
+      "description": "Send GET /api/customers/ with the Django test client.",
+      "method": "GET",
+      "path": "/api/customers/"
+    },
+    "assertions": [
+      {
+        "key": "payload",
+        "description": "Purchases follow their IDs."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. Purchases follow their IDs.",
+    "concepts": [
+      "Reverse relationship prefetching"
+    ]
+  }
+]

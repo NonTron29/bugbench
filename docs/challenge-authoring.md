@@ -147,3 +147,22 @@ revealed, and that comparison and history leave the editor alone.
 The current workspace lists attempts for the installed challenge version.
 If a revision changes the starter, keep older material available separately
 if you intend to author cross-version review later.
+
+Keep one plausible wrong attempt in `review/incorrect.json` as a map of
+editable paths to full file contents. The Docker validator requires it to fail
+a complete suite and requires the reference to pass. This is a regression
+check for a particular mistake, so author tests for other realistic alternatives
+too. The incorrect variant stays outside the learner's workspace.
+
+Set `category`, `tags`, `learning_objectives`, `acceptance_criteria`, and a
+unique positive `order` in the manifest for curriculum grouping. Keep
+`actual_behavior` focused on the symptoms. Use structured request parameters
+and JSON bodies in `tests.json` when they help reproduce the report.
+
+Add a curator-authored personal regression under `review/regression.py`.
+It must use the same Django test architecture as the learner script. Verify it
+with `make validate-challenges SLUG=<slug> VALIDATION_FLAGS=--personal`.
+The validator requires a discovered assertion failure on the starter and a
+passing run for the same test IDs on the reference. This is an authoring
+check run from the repository, with the reference kept out of learner
+submissions and their outputs.

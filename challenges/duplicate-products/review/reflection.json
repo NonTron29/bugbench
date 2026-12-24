@@ -1,0 +1,4 @@
+{
+  "question": "Why can a single Product instance correspond to several rows after a join?",
+  "answer": "Its primary key can appear with several matching association records."
+}

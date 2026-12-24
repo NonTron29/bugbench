@@ -1,0 +1,17 @@
+[
+  {
+    "level": 1,
+    "title": "Follow the request",
+    "text": "Follow q from the request to the query and inspect every step that decides whether a name matches."
+  },
+  {
+    "level": 2,
+    "title": "Recall the Django behavior",
+    "text": "Python substring membership is case-sensitive. Database text matching also depends on the lookup and backend."
+  },
+  {
+    "level": 3,
+    "title": "Narrow the correction",
+    "text": "Use the ORM lookup that explicitly expresses a case-insensitive substring search."
+  }
+]

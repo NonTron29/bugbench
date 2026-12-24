@@ -1,0 +1,83 @@
+{
+  "slug": "category-deletion",
+  "version": 1,
+  "order": 16,
+  "title": "Deleting a category removes its products",
+  "difficulty": "Medium",
+  "category": "Databases and ORM",
+  "tags": [
+    "Foreign-key deletion policies"
+  ],
+  "skill": "Foreign-key deletion policies",
+  "estimated_minutes": 25,
+  "report": "A store manager retired the Seasonal category. The coats assigned to it disappeared from inventory.",
+  "actual_behavior": "A category delete cascades to its product rows.",
+  "expected_behavior": "Deleting a category unassigns its products. Other categories and products stay intact.",
+  "reproduction_steps": [
+    "Create two categories with a product each.",
+    "Send DELETE /api/categories/1/.",
+    "Compare the result with this requirement. Deleting a category unassigns its products. Other categories and products stay intact."
+  ],
+  "learning_objectives": [
+    "Foreign-key deletion policies"
+  ],
+  "acceptance_criteria": [
+    "A product survives category deletion",
+    "The old category assignment is cleared",
+    "The requested category is removed",
+    "Unrelated product assignments survive",
+    "An unknown category returns HTTP 404",
+    "GET does not delete anything"
+  ],
+  "files": [
+    {
+      "path": "manage.py",
+      "editable": false
+    },
+    {
+      "path": "blog/settings.py",
+      "editable": false
+    },
+    {
+      "path": "blog/urls.py",
+      "editable": false
+    },
+    {
+      "path": "posts/models.py",
+      "editable": true
+    },
+    {
+      "path": "posts/urls.py",
+      "editable": false
+    },
+    {
+      "path": "posts/views.py",
+      "editable": true
+    },
+    {
+      "path": "posts/tests.py",
+      "editable": false
+    },
+    {
+      "path": "posts/assertions.py",
+      "editable": false
+    },
+    {
+      "path": "posts/migrations/0001_initial.py",
+      "editable": false
+    },
+    {
+      "path": "my_tests.py",
+      "editable": true,
+      "custom_test": true
+    }
+  ],
+  "expected_tests": [
+    "posts.tests.BehaviorTests.test_retains",
+    "posts.tests.BehaviorTests.test_clears",
+    "posts.tests.BehaviorTests.test_removes",
+    "posts.tests.BehaviorTests.test_other",
+    "posts.tests.BehaviorTests.test_missing",
+    "posts.tests.BehaviorTests.test_get"
+  ]
+}

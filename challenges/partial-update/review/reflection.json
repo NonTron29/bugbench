@@ -1,0 +1,4 @@
+{
+  "question": "Why is checking if data.get(\"bio\") insufficient?",
+  "answer": "Both a missing key and an explicitly empty string are falsey, but only one asks to clear the field."
+}

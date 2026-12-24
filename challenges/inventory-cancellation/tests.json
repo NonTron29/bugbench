@@ -1,0 +1,222 @@
+[
+  {
+    "id": "posts.tests.BehaviorTests.test_replay",
+    "title": "Cancelling the same order twice restores stock once",
+    "purpose": "Three units are restored exactly once.",
+    "arrange": "Reserve three units and cancel twice.",
+    "act": {
+      "kind": "http",
+      "description": "Send POST /api/orders/1/cancel/ with the Django test client.",
+      "method": "POST",
+      "path": "/api/orders/1/cancel/"
+    },
+    "assertions": [
+      {
+        "key": "status",
+        "description": "The endpoint returns HTTP 200."
+      },
+      {
+        "key": "payload",
+        "description": "Three units are restored exactly once."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. Three units are restored exactly once.",
+    "concepts": [
+      "State transitions and data consistency"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_first",
+    "title": "A reserved order restores the full quantity on cancellation",
+    "purpose": "The reservation quantity is put back into stock.",
+    "arrange": "Create a reserved order for three units.",
+    "act": {
+      "kind": "http",
+      "description": "Send POST /api/orders/1/cancel/ with the Django test client.",
+      "method": "POST",
+      "path": "/api/orders/1/cancel/",
+      "body": {},
+      "headers": {
+        "Content-Type": "application/json"
+      }
+    },
+    "assertions": [
+      {
+        "key": "status",
+        "description": "The endpoint returns HTTP 200."
+      },
+      {
+        "key": "payload",
+        "description": "The reservation quantity is put back into stock."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. The reservation quantity is put back into stock.",
+    "concepts": [
+      "State transitions and data consistency"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_state",
+    "title": "The cancelled state is stored",
+    "purpose": "The new state persists.",
+    "arrange": "Cancel a reserved order.",
+    "act": {
+      "kind": "http",
+      "description": "Send POST /api/orders/1/cancel/ with the Django test client.",
+      "method": "POST",
+      "path": "/api/orders/1/cancel/",
+      "body": {},
+      "headers": {
+        "Content-Type": "application/json"
+      }
+    },
+    "assertions": [
+      {
+        "key": "payload",
+        "description": "The new state persists."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. The new state persists.",
+    "concepts": [
+      "State transitions and data consistency"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_preexisting",
+    "title": "A stored cancelled order leaves stock alone",
+    "purpose": "A replay does not change previously restored stock.",
+    "arrange": "Start with an already-cancelled order and restored stock.",
+    "act": {
+      "kind": "http",
+      "description": "Send POST /api/orders/1/cancel/ with the Django test client.",
+      "method": "POST",
+      "path": "/api/orders/1/cancel/",
+      "body": {},
+      "headers": {
+        "Content-Type": "application/json"
+      }
+    },
+    "assertions": [
+      {
+        "key": "status",
+        "description": "The endpoint returns HTTP 200."
+      },
+      {
+        "key": "payload",
+        "description": "A replay does not change previously restored stock."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. A replay does not change previously restored stock.",
+    "concepts": [
+      "State transitions and data consistency"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_shipped",
+    "title": "Shipped orders cannot be cancelled",
+    "purpose": "Already shipped items are not restored.",
+    "arrange": "Start with a shipped order.",
+    "act": {
+      "kind": "http",
+      "description": "Send POST /api/orders/1/cancel/ with the Django test client.",
+      "method": "POST",
+      "path": "/api/orders/1/cancel/",
+      "body": {},
+      "headers": {
+        "Content-Type": "application/json"
+      }
+    },
+    "assertions": [
+      {
+        "key": "status",
+        "description": "The endpoint returns HTTP 409."
+      },
+      {
+        "key": "payload",
+        "description": "Already shipped items are not restored."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. Already shipped items are not restored.",
+    "concepts": [
+      "State transitions and data consistency"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_other_product",
+    "title": "Cancelling one order leaves other products alone",
+    "purpose": "Other product inventory is unaffected.",
+    "arrange": "Stock a second product unrelated to the order.",
+    "act": {
+      "kind": "http",
+      "description": "Send POST /api/orders/1/cancel/ with the Django test client.",
+      "method": "POST",
+      "path": "/api/orders/1/cancel/",
+      "body": {},
+      "headers": {
+        "Content-Type": "application/json"
+      }
+    },
+    "assertions": [
+      {
+        "key": "payload",
+        "description": "Other product inventory is unaffected."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. Other product inventory is unaffected.",
+    "concepts": [
+      "State transitions and data consistency"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_other_order",
+    "title": "Associating two orders with one product preserves the other order",
+    "purpose": "Only the targeted order changes state.",
+    "arrange": "Create a second reserved order for the same product.",
+    "act": {
+      "kind": "http",
+      "description": "Send POST /api/orders/1/cancel/ with the Django test client.",
+      "method": "POST",
+      "path": "/api/orders/1/cancel/",
+      "body": {},
+      "headers": {
+        "Content-Type": "application/json"
+      }
+    },
+    "assertions": [
+      {
+        "key": "payload",
+        "description": "Only the targeted order changes state."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. Only the targeted order changes state.",
+    "concepts": [
+      "State transitions and data consistency"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_missing",
+    "title": "An unknown order returns 404",
+    "purpose": "The endpoint returns HTTP 404.",
+    "arrange": "Keep the order table empty.",
+    "act": {
+      "kind": "http",
+      "description": "Send POST /api/orders/1/cancel/ with the Django test client.",
+      "method": "POST",
+      "path": "/api/orders/1/cancel/",
+      "body": {},
+      "headers": {
+        "Content-Type": "application/json"
+      }
+    },
+    "assertions": [
+      {
+        "key": "status",
+        "description": "The endpoint returns HTTP 404."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. The endpoint returns HTTP 404.",
+    "concepts": [
+      "State transitions and data consistency"
+    ]
+  }
+]

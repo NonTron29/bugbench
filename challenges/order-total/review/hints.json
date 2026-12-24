@@ -1,0 +1,17 @@
+[
+  {
+    "level": 1,
+    "title": "Follow the request",
+    "text": "Find where the quote reads line items and accumulates the subtotal."
+  },
+  {
+    "level": 2,
+    "title": "Recall the Django behavior",
+    "text": "A unit price describes one unit. Each line contributes a quantity times its price."
+  },
+  {
+    "level": 3,
+    "title": "Narrow the correction",
+    "text": "Keep Decimal values from the model and account for the item quantity in each iteration."
+  }
+]

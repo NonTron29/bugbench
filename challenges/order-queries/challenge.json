@@ -1,0 +1,83 @@
+{
+  "slug": "order-queries",
+  "version": 1,
+  "order": 13,
+  "title": "The order list runs a query for every customer",
+  "difficulty": "Medium",
+  "category": "Databases and ORM",
+  "tags": [
+    "Foreign-key query counts"
+  ],
+  "skill": "Foreign-key query counts",
+  "estimated_minutes": 25,
+  "report": "Operations reported that opening today’s order list gets progressively slower as more customers place orders.",
+  "actual_behavior": "The listing performs one additional customer lookup per serialized order.",
+  "expected_behavior": "Return ordered order records with customer names using one database query for one order and for twenty orders.",
+  "reproduction_steps": [
+    "Create one customer and one order.",
+    "Send GET /api/orders/.",
+    "Compare the result with this requirement. Return ordered order records with customer names using one database query for one order and for twenty orders."
+  ],
+  "learning_objectives": [
+    "Foreign-key query counts"
+  ],
+  "acceptance_criteria": [
+    "One order takes one database query",
+    "Twenty orders still take one database query",
+    "The response preserves all twenty records",
+    "The empty order list is valid",
+    "Two orders from one customer both appear",
+    "Customers with no orders are omitted"
+  ],
+  "files": [
+    {
+      "path": "manage.py",
+      "editable": false
+    },
+    {
+      "path": "blog/settings.py",
+      "editable": false
+    },
+    {
+      "path": "blog/urls.py",
+      "editable": false
+    },
+    {
+      "path": "posts/models.py",
+      "editable": false
+    },
+    {
+      "path": "posts/urls.py",
+      "editable": false
+    },
+    {
+      "path": "posts/views.py",
+      "editable": true
+    },
+    {
+      "path": "posts/tests.py",
+      "editable": false
+    },
+    {
+      "path": "posts/assertions.py",
+      "editable": false
+    },
+    {
+      "path": "posts/migrations/0001_initial.py",
+      "editable": false
+    },
+    {
+      "path": "my_tests.py",
+      "editable": true,
+      "custom_test": true
+    }
+  ],
+  "expected_tests": [
+    "posts.tests.BehaviorTests.test_one_query",
+    "posts.tests.BehaviorTests.test_many_query",
+    "posts.tests.BehaviorTests.test_all_rows",
+    "posts.tests.BehaviorTests.test_empty",
+    "posts.tests.BehaviorTests.test_shared",
+    "posts.tests.BehaviorTests.test_no_orders"
+  ]
+}

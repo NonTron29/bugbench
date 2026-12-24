@@ -1,0 +1,10 @@
+diff --git a/posts/views.py b/posts/views.py
+--- a/posts/views.py
++++ b/posts/views.py
+@@ -13,5 +13,5 @@
+     total = Decimal("0.00")
+     for item in items:
+         product = get_object_or_404(Product, pk=item["id"])
+-        total += product.price
++        total += product.price * item["quantity"]
+     return JsonResponse({"total": f"{total:.2f}"})

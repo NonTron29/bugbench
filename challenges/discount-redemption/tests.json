@@ -1,0 +1,242 @@
+[
+  {
+    "id": "posts.tests.BehaviorTests.test_retry",
+    "title": "Replaying the same coupon leaves the total unchanged",
+    "purpose": "The second response returns the once-discounted amount.",
+    "arrange": "Apply WELCOME and immediately resend the same request.",
+    "act": {
+      "kind": "http",
+      "description": "Send POST /api/carts/1/discount/ with the Django test client.",
+      "method": "POST",
+      "path": "/api/carts/1/discount/",
+      "body": {
+        "code": "WELCOME"
+      },
+      "headers": {
+        "Content-Type": "application/json"
+      }
+    },
+    "assertions": [
+      {
+        "key": "status",
+        "description": "The endpoint returns HTTP 200."
+      },
+      {
+        "key": "payload",
+        "description": "The second response returns the once-discounted amount."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. The second response returns the once-discounted amount.",
+    "concepts": [
+      "Idempotent business operations"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_different",
+    "title": "An already-discounted cart rejects another coupon",
+    "purpose": "The original total stays in place.",
+    "arrange": "Start with a cart recording WELCOME.",
+    "act": {
+      "kind": "http",
+      "description": "Send POST /api/carts/1/discount/ with the Django test client.",
+      "method": "POST",
+      "path": "/api/carts/1/discount/",
+      "body": {
+        "code": "SPRING"
+      },
+      "headers": {
+        "Content-Type": "application/json"
+      }
+    },
+    "assertions": [
+      {
+        "key": "status",
+        "description": "The endpoint returns HTTP 409."
+      },
+      {
+        "key": "payload",
+        "description": "The original total stays in place."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. The original total stays in place.",
+    "concepts": [
+      "Idempotent business operations"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_first",
+    "title": "First-time redemption stores the expected result",
+    "purpose": "The response contains the single deduction and coupon.",
+    "arrange": "Start with a fresh cart at 500 cents.",
+    "act": {
+      "kind": "http",
+      "description": "Send POST /api/carts/1/discount/ with the Django test client.",
+      "method": "POST",
+      "path": "/api/carts/1/discount/",
+      "body": {
+        "code": "WELCOME"
+      },
+      "headers": {
+        "Content-Type": "application/json"
+      }
+    },
+    "assertions": [
+      {
+        "key": "status",
+        "description": "The endpoint returns HTTP 200."
+      },
+      {
+        "key": "payload",
+        "description": "The response contains the single deduction and coupon."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. The response contains the single deduction and coupon.",
+    "concepts": [
+      "Idempotent business operations"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_persisted",
+    "title": "The redeemed code is stored with the total",
+    "purpose": "The redemption marker survives a fresh database read.",
+    "arrange": "Start with a fresh cart.",
+    "act": {
+      "kind": "http",
+      "description": "Send POST /api/carts/1/discount/ with the Django test client.",
+      "method": "POST",
+      "path": "/api/carts/1/discount/",
+      "body": {
+        "code": "SPRING"
+      },
+      "headers": {
+        "Content-Type": "application/json"
+      }
+    },
+    "assertions": [
+      {
+        "key": "payload",
+        "description": "The redemption marker survives a fresh database read."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. The redemption marker survives a fresh database read.",
+    "concepts": [
+      "Idempotent business operations"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_invalid",
+    "title": "Invalid coupons return 400",
+    "purpose": "An invalid code leaves the total alone.",
+    "arrange": "Start with a fresh cart and send a code outside the catalog.",
+    "act": {
+      "kind": "http",
+      "description": "Send POST /api/carts/1/discount/ with the Django test client.",
+      "method": "POST",
+      "path": "/api/carts/1/discount/",
+      "body": {
+        "code": "OLD"
+      },
+      "headers": {
+        "Content-Type": "application/json"
+      }
+    },
+    "assertions": [
+      {
+        "key": "status",
+        "description": "The endpoint returns HTTP 400."
+      },
+      {
+        "key": "payload",
+        "description": "An invalid code leaves the total alone."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. An invalid code leaves the total alone.",
+    "concepts": [
+      "Idempotent business operations"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_zero",
+    "title": "A coupon cannot create a negative total",
+    "purpose": "The saved amount is floored at zero.",
+    "arrange": "Start with a cart below the coupon value.",
+    "act": {
+      "kind": "http",
+      "description": "Send POST /api/carts/1/discount/ with the Django test client.",
+      "method": "POST",
+      "path": "/api/carts/1/discount/",
+      "body": {
+        "code": "WELCOME"
+      },
+      "headers": {
+        "Content-Type": "application/json"
+      }
+    },
+    "assertions": [
+      {
+        "key": "payload",
+        "description": "The saved amount is floored at zero."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. The saved amount is floored at zero.",
+    "concepts": [
+      "Idempotent business operations"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_reopen",
+    "title": "A persisted replay returns the same amount",
+    "purpose": "The stored response stays stable after a retry.",
+    "arrange": "Create a persisted cart with WELCOME already applied.",
+    "act": {
+      "kind": "http",
+      "description": "Send POST /api/carts/1/discount/ with the Django test client.",
+      "method": "POST",
+      "path": "/api/carts/1/discount/",
+      "body": {
+        "code": "WELCOME"
+      },
+      "headers": {
+        "Content-Type": "application/json"
+      }
+    },
+    "assertions": [
+      {
+        "key": "payload",
+        "description": "The stored response stays stable after a retry."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. The stored response stays stable after a retry.",
+    "concepts": [
+      "Idempotent business operations"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_missing",
+    "title": "An unknown cart returns 404",
+    "purpose": "The endpoint returns HTTP 404.",
+    "arrange": "Keep the cart table empty.",
+    "act": {
+      "kind": "http",
+      "description": "Send POST /api/carts/1/discount/ with the Django test client.",
+      "method": "POST",
+      "path": "/api/carts/1/discount/",
+      "body": {
+        "code": "WELCOME"
+      },
+      "headers": {
+        "Content-Type": "application/json"
+      }
+    },
+    "assertions": [
+      {
+        "key": "status",
+        "description": "The endpoint returns HTTP 404."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. The endpoint returns HTTP 404.",
+    "concepts": [
+      "Idempotent business operations"
+    ]
+  }
+]

@@ -1,0 +1,79 @@
+{
+  "slug": "profile-update",
+  "version": 1,
+  "order": 4,
+  "title": "Profile edits disappear after refreshing",
+  "difficulty": "Easy",
+  "category": "Django Fundamentals",
+  "tags": [
+    "Model persistence"
+  ],
+  "skill": "Model persistence",
+  "estimated_minutes": 15,
+  "report": "A customer changed their display name and saw the new name in the response. When they opened their account again, the old name returned.",
+  "actual_behavior": "The update response echoes the new name, but a subsequent request returns the original saved name.",
+  "expected_behavior": "A profile update persists the display name, preserves the email, and affects only the requested profile.",
+  "reproduction_steps": [
+    "Create one profile with its original name.",
+    "Send POST /api/profiles/1/.",
+    "Compare the result with this requirement. A profile update persists the display name, preserves the email, and affects only the requested profile."
+  ],
+  "learning_objectives": [
+    "Model persistence"
+  ],
+  "acceptance_criteria": [
+    "A name change survives a second request",
+    "Updating one profile leaves other profiles alone",
+    "A name update preserves the email address",
+    "Reading an unknown profile returns 404"
+  ],
+  "files": [
+    {
+      "path": "manage.py",
+      "editable": false
+    },
+    {
+      "path": "blog/settings.py",
+      "editable": false
+    },
+    {
+      "path": "blog/urls.py",
+      "editable": false
+    },
+    {
+      "path": "posts/models.py",
+      "editable": false
+    },
+    {
+      "path": "posts/urls.py",
+      "editable": false
+    },
+    {
+      "path": "posts/views.py",
+      "editable": true
+    },
+    {
+      "path": "posts/tests.py",
+      "editable": false
+    },
+    {
+      "path": "posts/assertions.py",
+      "editable": false
+    },
+    {
+      "path": "posts/migrations/0001_initial.py",
+      "editable": false
+    },
+    {
+      "path": "my_tests.py",
+      "editable": true,
+      "custom_test": true
+    }
+  ],
+  "expected_tests": [
+    "posts.tests.BehaviorTests.test_saved",
+    "posts.tests.BehaviorTests.test_other",
+    "posts.tests.BehaviorTests.test_email",
+    "posts.tests.BehaviorTests.test_missing"
+  ]
+}

@@ -1,0 +1,17 @@
+[
+  {
+    "level": 1,
+    "title": "Follow the request",
+    "text": "Trace the request body to the serializer field."
+  },
+  {
+    "level": 2,
+    "title": "Recall the Django behavior",
+    "text": "Integer validation checks representation separately from the business range."
+  },
+  {
+    "level": 3,
+    "title": "Narrow the correction",
+    "text": "Check the IntegerField options for a minimum accepted value."
+  }
+]

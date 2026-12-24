@@ -1,0 +1,79 @@
+{
+  "slug": "article-routing",
+  "version": 1,
+  "order": 5,
+  "title": "Article links open the wrong article",
+  "difficulty": "Easy",
+  "category": "Django Fundamentals",
+  "tags": [
+    "URL parameters and object lookup"
+  ],
+  "skill": "URL parameters and object lookup",
+  "estimated_minutes": 15,
+  "report": "QA opened a link to the second newsroom story and saw the first story instead. Both links are present in the archive.",
+  "actual_behavior": "Every numeric article link returns the oldest available record.",
+  "expected_behavior": "Return the article matching the numeric URL parameter or HTTP 404 when no article exists.",
+  "reproduction_steps": [
+    "Create two articles with IDs 1 and 8.",
+    "Send GET /api/articles/8/.",
+    "Compare the result with this requirement. Return the article matching the numeric URL parameter or HTTP 404 when no article exists."
+  ],
+  "learning_objectives": [
+    "URL parameters and object lookup"
+  ],
+  "acceptance_criteria": [
+    "The second link selects the second article",
+    "The first link still selects the first article",
+    "A missing ID returns HTTP 404 with other articles present",
+    "A nonnumeric article link returns HTTP 404"
+  ],
+  "files": [
+    {
+      "path": "manage.py",
+      "editable": false
+    },
+    {
+      "path": "blog/settings.py",
+      "editable": false
+    },
+    {
+      "path": "blog/urls.py",
+      "editable": false
+    },
+    {
+      "path": "posts/models.py",
+      "editable": false
+    },
+    {
+      "path": "posts/urls.py",
+      "editable": false
+    },
+    {
+      "path": "posts/views.py",
+      "editable": true
+    },
+    {
+      "path": "posts/tests.py",
+      "editable": false
+    },
+    {
+      "path": "posts/assertions.py",
+      "editable": false
+    },
+    {
+      "path": "posts/migrations/0001_initial.py",
+      "editable": false
+    },
+    {
+      "path": "my_tests.py",
+      "editable": true,
+      "custom_test": true
+    }
+  ],
+  "expected_tests": [
+    "posts.tests.BehaviorTests.test_second",
+    "posts.tests.BehaviorTests.test_first",
+    "posts.tests.BehaviorTests.test_absent",
+    "posts.tests.BehaviorTests.test_invalid"
+  ]
+}

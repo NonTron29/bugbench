@@ -1,0 +1,10 @@
+diff --git a/posts/views.py b/posts/views.py
+--- a/posts/views.py
++++ b/posts/views.py
+@@ -4,5 +4,5 @@
+ 
+ 
+ def events(request):
+-    events = Event.objects.order_by("-starts_at", "pk")
++    events = Event.objects.order_by("starts_at", "pk")
+     return JsonResponse({"events": list(events.values_list("name", flat=True))})

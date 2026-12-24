@@ -399,3 +399,8 @@ button:disabled { cursor: default; opacity: .6; }
 .personal-tests { padding: 14px 12px 5px; border-bottom: 1px solid var(--color-border); }
 .personal-tests h2 { font-size: 14px; font-weight: 650; }
 .personal-tests p { margin: 5px 0; font-size: 12px; color: var(--color-muted); line-height: 1.5; }
+
+.curriculum-section { margin-block: 20px; }
+.curriculum-section > header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 5px 16px; margin-bottom: 9px; }
+.curriculum-section h2 { font-size: 15px; font-weight: 650; }
+.curriculum-section header p { font-size: 12px; color: var(--color-muted); }

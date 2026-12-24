@@ -72,14 +72,24 @@ class PracticeView(APIView):
 class ChallengeListView(PracticeView):
     @method_decorator(ensure_csrf_cookie)
     def get(self, request):
-        entries = [
-            challenge_summary(challenge, read_draft(challenge), Run.objects.filter(**challenge.key))
-            for challenge in list_challenges()
-        ]
+        entries = []
+        resume = []
+        for challenge in list_challenges():
+            draft = read_draft(challenge)
+            runs = Run.objects.filter(**challenge.key)
+            entry = challenge_summary(challenge, draft, runs)
+            entries.append(entry)
+            if entry["status"] != "solved":
+                last_run = runs.order_by("-created_at").values_list("created_at", flat=True).first()
+                activity = [stamp for stamp in (draft.updated_at, last_run) if stamp is not None]
+                if activity:
+                    resume.append((max(activity), entry["slug"]))
+        latest = max(resume)[1] if resume else None
         return Response({
             "challenges": entries,
             "solved": sum(entry["status"] == "solved" for entry in entries),
             "total": len(entries),
+            "continue_slug": latest,
         })
 
 

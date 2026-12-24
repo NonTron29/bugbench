@@ -1,0 +1,153 @@
+[
+  {
+    "id": "posts.tests.BehaviorTests.test_combined",
+    "title": "All three filters apply together",
+    "purpose": "Only the available Office product within budget appears.",
+    "arrange": "Stock Pen and Notebook, an unavailable Pencil, and a Mug in Home.",
+    "act": {
+      "kind": "http",
+      "description": "Send GET /api/products/?category=office&available=true&max_price=6 with the Django test client.",
+      "method": "GET",
+      "path": "/api/products/",
+      "params": {
+        "category": "office",
+        "available": "true",
+        "max_price": "6"
+      }
+    },
+    "assertions": [
+      {
+        "key": "payload",
+        "description": "Only the available Office product within budget appears."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. Only the available Office product within budget appears.",
+    "concepts": [
+      "QuerySet composition"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_category",
+    "title": "Category alone selects its own products",
+    "purpose": "The Home product is excluded.",
+    "arrange": "Stock Pen and Notebook, an unavailable Pencil, and a Mug in Home.",
+    "act": {
+      "kind": "http",
+      "description": "Send GET /api/products/?category=office with the Django test client.",
+      "method": "GET",
+      "path": "/api/products/",
+      "params": {
+        "category": "office"
+      }
+    },
+    "assertions": [
+      {
+        "key": "payload",
+        "description": "The Home product is excluded."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. The Home product is excluded.",
+    "concepts": [
+      "QuerySet composition"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_available",
+    "title": "Availability alone excludes out-of-stock products",
+    "purpose": "The unavailable Pencil is excluded.",
+    "arrange": "Stock Pen and Notebook, an unavailable Pencil, and a Mug in Home.",
+    "act": {
+      "kind": "http",
+      "description": "Send GET /api/products/?available=true with the Django test client.",
+      "method": "GET",
+      "path": "/api/products/",
+      "params": {
+        "available": "true"
+      }
+    },
+    "assertions": [
+      {
+        "key": "payload",
+        "description": "The unavailable Pencil is excluded."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. The unavailable Pencil is excluded.",
+    "concepts": [
+      "QuerySet composition"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_limit",
+    "title": "The exact price limit is included",
+    "purpose": "Both qualifying prices appear, including the exact limit.",
+    "arrange": "Stock Pen and Notebook, an unavailable Pencil, and a Mug in Home.",
+    "act": {
+      "kind": "http",
+      "description": "Send GET /api/products/?max_price=5 with the Django test client.",
+      "method": "GET",
+      "path": "/api/products/",
+      "params": {
+        "max_price": "5"
+      }
+    },
+    "assertions": [
+      {
+        "key": "payload",
+        "description": "Both qualifying prices appear, including the exact limit."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. Both qualifying prices appear, including the exact limit.",
+    "concepts": [
+      "QuerySet composition"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_empty",
+    "title": "An impossible combination returns an empty list",
+    "purpose": "The endpoint retains the list response shape.",
+    "arrange": "Stock Pen and Notebook, an unavailable Pencil, and a Mug in Home.",
+    "act": {
+      "kind": "http",
+      "description": "Send GET /api/products/?category=office&available=true&max_price=2 with the Django test client.",
+      "method": "GET",
+      "path": "/api/products/",
+      "params": {
+        "category": "office",
+        "available": "true",
+        "max_price": "2"
+      }
+    },
+    "assertions": [
+      {
+        "key": "payload",
+        "description": "The endpoint retains the list response shape."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. The endpoint retains the list response shape.",
+    "concepts": [
+      "QuerySet composition"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_unfiltered",
+    "title": "Without parameters all products appear in order",
+    "purpose": "Every record appears in ID order.",
+    "arrange": "Stock Pen and Notebook, an unavailable Pencil, and a Mug in Home.",
+    "act": {
+      "kind": "http",
+      "description": "Send GET /api/products/ with the Django test client.",
+      "method": "GET",
+      "path": "/api/products/"
+    },
+    "assertions": [
+      {
+        "key": "payload",
+        "description": "Every record appears in ID order."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. Every record appears in ID order.",
+    "concepts": [
+      "QuerySet composition"
+    ]
+  }
+]

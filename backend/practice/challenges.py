@@ -47,10 +47,10 @@ class Challenge:
         return next((file for file in self.files if file.custom_test), None)
 
     def library_metadata(self):
-        return {key: self.manifest[key] for key in LIBRARY_FIELDS}
+        return {key: self.manifest[key] for key in LIBRARY_FIELDS + ("category", "tags") if key in self.manifest}
 
     def issue_metadata(self):
-        return {key: self.manifest[key] for key in ISSUE_FIELDS}
+        return {key: self.manifest[key] for key in ISSUE_FIELDS + ("actual_behavior", "learning_objectives", "acceptance_criteria") if key in self.manifest}
 
 
 def read_file(root: Path, path: str) -> str:
@@ -88,6 +88,12 @@ def load_challenge(slug: str) -> Challenge | None:
             value = manifest.get(key, 1)
             if type(value) is not int or value < 1:
                 raise ValueError(f"{key} must be a positive integer")
+        for key in ("tags", "learning_objectives", "acceptance_criteria"):
+            if key in manifest and not strings(manifest[key]):
+                raise ValueError(f"{key} must contain nonempty text entries")
+        for key in ("actual_behavior", "category"):
+            if key in manifest and (not isinstance(manifest[key], str) or not manifest[key].strip()):
+                raise ValueError(f"{key} must contain text")
         tests = manifest["expected_tests"]
         if not strings(manifest["reproduction_steps"]) or not strings(tests) or len(tests) != len(set(tests)):
             raise ValueError("Expected reproduction steps and unique test IDs")

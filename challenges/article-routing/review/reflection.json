@@ -1,0 +1,4 @@
+{
+  "question": "Why does the URL converter accept an ID for a deleted article?",
+  "answer": "The converter checks that the segment is an integer. It never queries the database."
+}

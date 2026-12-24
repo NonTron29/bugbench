@@ -1,0 +1,4 @@
+{
+  "question": "Why keep the inventory update and state update in one transaction?",
+  "answer": "A partial write would leave stock and state disagreeing, making the next retry unsafe."
+}

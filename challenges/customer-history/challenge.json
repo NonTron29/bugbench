@@ -1,0 +1,83 @@
+{
+  "slug": "customer-history",
+  "version": 1,
+  "order": 17,
+  "title": "Purchase history gets slower as customers are added",
+  "difficulty": "Medium",
+  "category": "Databases and ORM",
+  "tags": [
+    "Reverse relationship prefetching"
+  ],
+  "skill": "Reverse relationship prefetching",
+  "estimated_minutes": 25,
+  "report": "The support team’s customer history screen slows down for larger lists even when each customer has only one purchase.",
+  "actual_behavior": "Each customer triggers an additional lookup for their orders.",
+  "expected_behavior": "Return every customer with ordered purchase totals using at most two database queries.",
+  "reproduction_steps": [
+    "Create one customer with one order.",
+    "Send GET /api/customers/.",
+    "Compare the result with this requirement. Return every customer with ordered purchase totals using at most two database queries."
+  ],
+  "learning_objectives": [
+    "Reverse relationship prefetching"
+  ],
+  "acceptance_criteria": [
+    "One customer uses two queries",
+    "Eight customer histories still use two queries",
+    "Every customer has the correct purchase total",
+    "An empty customer table yields an empty result",
+    "A customer without orders is still listed",
+    "Multiple purchases retain ID order"
+  ],
+  "files": [
+    {
+      "path": "manage.py",
+      "editable": false
+    },
+    {
+      "path": "blog/settings.py",
+      "editable": false
+    },
+    {
+      "path": "blog/urls.py",
+      "editable": false
+    },
+    {
+      "path": "posts/models.py",
+      "editable": false
+    },
+    {
+      "path": "posts/urls.py",
+      "editable": false
+    },
+    {
+      "path": "posts/views.py",
+      "editable": true
+    },
+    {
+      "path": "posts/tests.py",
+      "editable": false
+    },
+    {
+      "path": "posts/assertions.py",
+      "editable": false
+    },
+    {
+      "path": "posts/migrations/0001_initial.py",
+      "editable": false
+    },
+    {
+      "path": "my_tests.py",
+      "editable": true,
+      "custom_test": true
+    }
+  ],
+  "expected_tests": [
+    "posts.tests.BehaviorTests.test_one",
+    "posts.tests.BehaviorTests.test_many",
+    "posts.tests.BehaviorTests.test_payload",
+    "posts.tests.BehaviorTests.test_empty",
+    "posts.tests.BehaviorTests.test_no_orders",
+    "posts.tests.BehaviorTests.test_order"
+  ]
+}

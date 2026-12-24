@@ -1,0 +1,17 @@
+[
+  {
+    "level": 1,
+    "title": "Follow the request",
+    "text": "Compare the URL converter with the view reached by a numeric ID."
+  },
+  {
+    "level": 2,
+    "title": "Recall the Django behavior",
+    "text": "QuerySet.get raises DoesNotExist when a row is absent."
+  },
+  {
+    "level": 3,
+    "title": "Narrow the correction",
+    "text": "Look for Django’s object lookup shortcut or handle Book.DoesNotExist explicitly."
+  }
+]

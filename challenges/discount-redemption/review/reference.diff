@@ -1,0 +1,14 @@
+diff --git a/posts/views.py b/posts/views.py
+--- a/posts/views.py
++++ b/posts/views.py
+@@ -14,6 +14,10 @@
+     code = json.loads(request.body).get("code", "")
+     if code not in CODES:
+         return JsonResponse({"detail": "Invalid code"}, status=400)
++    if cart.discount == code:
++        return JsonResponse({"total": cart.total, "discount": cart.discount})
++    if cart.discount:
++        return JsonResponse({"detail": "Discount already applied"}, status=409)
+     cart.total = max(0, cart.total - CODES[code])
+     cart.discount = code
+     cart.save(update_fields=["total", "discount"])

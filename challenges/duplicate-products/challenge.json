@@ -1,0 +1,83 @@
+{
+  "slug": "duplicate-products",
+  "version": 1,
+  "order": 14,
+  "title": "Products appear more than once when several tags match",
+  "difficulty": "Medium",
+  "category": "Databases and ORM",
+  "tags": [
+    "Many-to-many joins and distinct"
+  ],
+  "skill": "Many-to-many joins and distinct",
+  "estimated_minutes": 25,
+  "report": "A merchandiser selected Sale and Gift. A mug belonging to both tags appeared twice in the product grid.",
+  "actual_behavior": "Products with two matching tags produce two response rows.",
+  "expected_behavior": "Match products carrying any selected tag and return each product once in ID order.",
+  "reproduction_steps": [
+    "Stock a two-tag mug, a gift-only bag, and an untagged product.",
+    "Send GET /api/products/?tag=sale&tag=gift.",
+    "Compare the result with this requirement. Match products carrying any selected tag and return each product once in ID order."
+  ],
+  "learning_objectives": [
+    "Many-to-many joins and distinct"
+  ],
+  "acceptance_criteria": [
+    "Two matching tags return each product once",
+    "A single tag matches its product",
+    "Two different products may share one tag",
+    "An unknown tag returns an empty list",
+    "No filters include the untagged product",
+    "Repeating a tag parameter does not repeat products"
+  ],
+  "files": [
+    {
+      "path": "manage.py",
+      "editable": false
+    },
+    {
+      "path": "blog/settings.py",
+      "editable": false
+    },
+    {
+      "path": "blog/urls.py",
+      "editable": false
+    },
+    {
+      "path": "posts/models.py",
+      "editable": false
+    },
+    {
+      "path": "posts/urls.py",
+      "editable": false
+    },
+    {
+      "path": "posts/views.py",
+      "editable": true
+    },
+    {
+      "path": "posts/tests.py",
+      "editable": false
+    },
+    {
+      "path": "posts/assertions.py",
+      "editable": false
+    },
+    {
+      "path": "posts/migrations/0001_initial.py",
+      "editable": false
+    },
+    {
+      "path": "my_tests.py",
+      "editable": true,
+      "custom_test": true
+    }
+  ],
+  "expected_tests": [
+    "posts.tests.BehaviorTests.test_multiple",
+    "posts.tests.BehaviorTests.test_sale",
+    "posts.tests.BehaviorTests.test_gift",
+    "posts.tests.BehaviorTests.test_unknown",
+    "posts.tests.BehaviorTests.test_none",
+    "posts.tests.BehaviorTests.test_repeat"
+  ]
+}

@@ -1,0 +1,11 @@
+diff --git a/posts/views.py b/posts/views.py
+--- a/posts/views.py
++++ b/posts/views.py
+@@ -4,6 +4,6 @@
+ 
+ 
+ def orders(request):
+-    orders = Order.objects.order_by("pk")
++    orders = Order.objects.select_related("customer").order_by("pk")
+     data = [{"id": order.pk, "customer": order.customer.name, "total": order.total} for order in orders]
+     return JsonResponse({"orders": data})

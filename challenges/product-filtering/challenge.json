@@ -1,0 +1,83 @@
+{
+  "slug": "product-filtering",
+  "version": 1,
+  "order": 9,
+  "title": "Combined product filters ignore earlier selections",
+  "difficulty": "Medium",
+  "category": "REST APIs",
+  "tags": [
+    "QuerySet composition"
+  ],
+  "skill": "QuerySet composition",
+  "estimated_minutes": 15,
+  "report": "QA selected Office, in-stock products, and a maximum price of 6. Home items and out-of-stock stationery appeared in the results.",
+  "actual_behavior": "Adding a maximum price causes the earlier category and availability filters to be lost.",
+  "expected_behavior": "Apply every supplied filter together. A maximum price includes products priced exactly at the limit.",
+  "reproduction_steps": [
+    "Stock Pen and Notebook, an unavailable Pencil, and a Mug in Home.",
+    "Send GET /api/products/?category=office&available=true&max_price=6.",
+    "Compare the result with this requirement. Apply every supplied filter together. A maximum price includes products priced exactly at the limit."
+  ],
+  "learning_objectives": [
+    "QuerySet composition"
+  ],
+  "acceptance_criteria": [
+    "All three filters apply together",
+    "Category alone selects its own products",
+    "Availability alone excludes out-of-stock products",
+    "The exact price limit is included",
+    "An impossible combination returns an empty list",
+    "Without parameters all products appear in order"
+  ],
+  "files": [
+    {
+      "path": "manage.py",
+      "editable": false
+    },
+    {
+      "path": "blog/settings.py",
+      "editable": false
+    },
+    {
+      "path": "blog/urls.py",
+      "editable": false
+    },
+    {
+      "path": "posts/models.py",
+      "editable": false
+    },
+    {
+      "path": "posts/urls.py",
+      "editable": false
+    },
+    {
+      "path": "posts/views.py",
+      "editable": true
+    },
+    {
+      "path": "posts/tests.py",
+      "editable": false
+    },
+    {
+      "path": "posts/assertions.py",
+      "editable": false
+    },
+    {
+      "path": "posts/migrations/0001_initial.py",
+      "editable": false
+    },
+    {
+      "path": "my_tests.py",
+      "editable": true,
+      "custom_test": true
+    }
+  ],
+  "expected_tests": [
+    "posts.tests.BehaviorTests.test_combined",
+    "posts.tests.BehaviorTests.test_category",
+    "posts.tests.BehaviorTests.test_available",
+    "posts.tests.BehaviorTests.test_limit",
+    "posts.tests.BehaviorTests.test_empty",
+    "posts.tests.BehaviorTests.test_unfiltered"
+  ]
+}

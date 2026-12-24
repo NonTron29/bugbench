@@ -1,0 +1,4 @@
+{
+  "question": "Why does page one pass even with the wrong stride?",
+  "answer": "The multiplier for the first page is zero, so multiplying it by either stride yields zero."
+}

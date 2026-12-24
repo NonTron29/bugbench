@@ -1,0 +1,9 @@
+diff --git a/posts/views.py b/posts/views.py
+--- a/posts/views.py
++++ b/posts/views.py
+@@ -8,4 +8,5 @@
+     profile = get_object_or_404(Profile, pk=pk)
+     if request.method == "POST":
+         profile.name = request.POST["name"]
++        profile.save(update_fields=["name"])
+     return JsonResponse({"name": profile.name, "email": profile.email})

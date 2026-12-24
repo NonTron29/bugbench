@@ -1,0 +1,4 @@
+{
+  "question": "What can happen if two events have identical start times and no secondary order?",
+  "answer": "Django has no ordering instruction for those rows, so a stable position is not guaranteed."
+}

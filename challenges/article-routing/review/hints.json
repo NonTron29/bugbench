@@ -1,0 +1,17 @@
+[
+  {
+    "level": 1,
+    "title": "Follow the request",
+    "text": "Read the URL pattern and note the keyword passed to the view."
+  },
+  {
+    "level": 2,
+    "title": "Recall the Django behavior",
+    "text": "A successful URL match supplies a value. It does not constrain the query automatically."
+  },
+  {
+    "level": 3,
+    "title": "Narrow the correction",
+    "text": "Match the supplied article_id to a primary-key condition before building the response."
+  }
+]

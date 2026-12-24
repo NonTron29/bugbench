@@ -1,0 +1,83 @@
+{
+  "slug": "order-total",
+  "version": 1,
+  "order": 11,
+  "title": "Order quotes undercount multi-unit lines",
+  "difficulty": "Medium",
+  "category": "REST APIs",
+  "tags": [
+    "Decimal arithmetic and quantities"
+  ],
+  "skill": "Decimal arithmetic and quantities",
+  "estimated_minutes": 15,
+  "report": "A customer ordered three units of the same part. The quote charged for one unit. Quotes with a single unit look correct.",
+  "actual_behavior": "Each line contributes its unit price once regardless of the quantity.",
+  "expected_behavior": "Return the exact subtotal for all items and their quantities as a string with two decimal places.",
+  "reproduction_steps": [
+    "Stock screws at 0.10 and washers at 1.25. Send the listed line quantities.",
+    "Send POST /api/quote/.",
+    "Compare the result with this requirement. Return the exact subtotal for all items and their quantities as a string with two decimal places."
+  ],
+  "learning_objectives": [
+    "Decimal arithmetic and quantities"
+  ],
+  "acceptance_criteria": [
+    "A one-unit line retains its exact price",
+    "Multiple units add the unit price for every unit",
+    "Different lines are added together",
+    "An empty quote uses two decimal places",
+    "Unknown product IDs return HTTP 404",
+    "Separate lines for the same product both contribute"
+  ],
+  "files": [
+    {
+      "path": "manage.py",
+      "editable": false
+    },
+    {
+      "path": "blog/settings.py",
+      "editable": false
+    },
+    {
+      "path": "blog/urls.py",
+      "editable": false
+    },
+    {
+      "path": "posts/models.py",
+      "editable": false
+    },
+    {
+      "path": "posts/urls.py",
+      "editable": false
+    },
+    {
+      "path": "posts/views.py",
+      "editable": true
+    },
+    {
+      "path": "posts/tests.py",
+      "editable": false
+    },
+    {
+      "path": "posts/assertions.py",
+      "editable": false
+    },
+    {
+      "path": "posts/migrations/0001_initial.py",
+      "editable": false
+    },
+    {
+      "path": "my_tests.py",
+      "editable": true,
+      "custom_test": true
+    }
+  ],
+  "expected_tests": [
+    "posts.tests.BehaviorTests.test_single",
+    "posts.tests.BehaviorTests.test_quantity",
+    "posts.tests.BehaviorTests.test_mixed",
+    "posts.tests.BehaviorTests.test_empty",
+    "posts.tests.BehaviorTests.test_unknown",
+    "posts.tests.BehaviorTests.test_repeated"
+  ]
+}

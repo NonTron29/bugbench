@@ -1,0 +1,15 @@
+diff --git a/posts/views.py b/posts/views.py
+--- a/posts/views.py
++++ b/posts/views.py
+@@ -4,6 +4,9 @@
+ 
+ 
+ def customers(request):
+-    customers = Customer.objects.order_by("pk")
+-    history = [{"name": row.name, "totals": [order.total for order in row.order_set.order_by("pk")]} for row in customers]
++    from django.db.models import Prefetch
++    from .models import Order
++
++    customers = Customer.objects.order_by("pk").prefetch_related(Prefetch("order_set", queryset=Order.objects.order_by("pk")))
++    history = [{"name": row.name, "totals": [order.total for order in row.order_set.all()]} for row in customers]
+     return JsonResponse({"customers": history})

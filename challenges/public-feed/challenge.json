@@ -12,6 +12,8 @@
   ],
   "expected_behavior": "The endpoint returns HTTP 200 with only published posts, newest first. If there are only drafts, posts is an empty list.",
   "order": 1,
+  "category": "Django Fundamentals",
+  "tags": ["QuerySet filtering"],
   "files": [
     {"path": "manage.py", "editable": false},
     {"path": "blog/settings.py", "editable": false},

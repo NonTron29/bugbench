@@ -1,0 +1,4 @@
+{
+  "question": "Can the client reliably avoid every retry?",
+  "answer": "No. The connection can fail after the server commits. Replay behavior belongs at the server boundary."
+}

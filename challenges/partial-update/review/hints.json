@@ -1,0 +1,17 @@
+[
+  {
+    "level": 1,
+    "title": "Follow the request",
+    "text": "Inspect the incoming JSON before and after the view prepares it for serialization."
+  },
+  {
+    "level": 2,
+    "title": "Recall the Django behavior",
+    "text": "A partial serializer treats an absent key differently from a supplied empty string."
+  },
+  {
+    "level": 3,
+    "title": "Narrow the correction",
+    "text": "Pass only the keys supplied by the client and keep partial validation enabled."
+  }
+]

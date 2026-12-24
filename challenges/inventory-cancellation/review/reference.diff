@@ -1,0 +1,12 @@
+diff --git a/posts/views.py b/posts/views.py
+--- a/posts/views.py
++++ b/posts/views.py
+@@ -11,6 +11,8 @@
+     order = get_object_or_404(Order, pk=pk)
+     if order.state == Order.State.SHIPPED:
+         return JsonResponse({"detail": "Order already shipped"}, status=409)
++    if order.state == Order.State.CANCELLED:
++        return JsonResponse({"state": order.state})
+     Product.objects.filter(pk=order.product_id).update(stock=F("stock") + order.quantity)
+     order.state = Order.State.CANCELLED
+     order.save(update_fields=["state"])

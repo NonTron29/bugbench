@@ -1,0 +1,3 @@
+{
+  "posts/views.py": "from django.db import transaction\nfrom django.db.models import F\nfrom django.http import JsonResponse\nfrom django.shortcuts import get_object_or_404\n\nfrom .models import Order, Product\n\n\n@transaction.atomic\ndef cancel(request, pk):\n    order = get_object_or_404(Order, pk=pk)\n    if order.state == Order.State.SHIPPED:\n        return JsonResponse({\"detail\": \"Order already shipped\"}, status=409)\n    Product.objects.filter(pk=order.product_id).update(stock=F(\"stock\") + 1)\n    order.state = Order.State.CANCELLED\n    order.save(update_fields=[\"state\"])\n    return JsonResponse({\"state\": order.state})\n"
+}

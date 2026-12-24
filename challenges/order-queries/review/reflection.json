@@ -1,0 +1,4 @@
+{
+  "question": "Why create fixtures outside the measured context?",
+  "answer": "Fixture INSERTs would otherwise inflate the count and obscure the queries issued by the view."
+}

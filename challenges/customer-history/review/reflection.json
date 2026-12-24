@@ -1,0 +1,4 @@
+{
+  "question": "Why use prefetch rather than a simple forward join here?",
+  "answer": "A customer has many orders. Prefetch fetches the child collection independently and associates it with each parent."
+}

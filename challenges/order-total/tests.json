@@ -1,0 +1,223 @@
+[
+  {
+    "id": "posts.tests.BehaviorTests.test_single",
+    "title": "A one-unit line retains its exact price",
+    "purpose": "The decimal subtotal is 1.25.",
+    "arrange": "Stock screws at 0.10 and washers at 1.25. Send the listed line quantities.",
+    "act": {
+      "kind": "http",
+      "description": "Send POST /api/quote/ with the Django test client.",
+      "method": "POST",
+      "path": "/api/quote/",
+      "body": {
+        "items": [
+          {
+            "id": 2,
+            "quantity": 1
+          }
+        ]
+      },
+      "headers": {
+        "Content-Type": "application/json"
+      }
+    },
+    "assertions": [
+      {
+        "key": "status",
+        "description": "The endpoint returns HTTP 200."
+      },
+      {
+        "key": "payload",
+        "description": "The decimal subtotal is 1.25."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. The decimal subtotal is 1.25.",
+    "concepts": [
+      "Decimal arithmetic and quantities"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_quantity",
+    "title": "Multiple units add the unit price for every unit",
+    "purpose": "The decimal subtotal is 0.30.",
+    "arrange": "Stock screws at 0.10 and washers at 1.25. Send the listed line quantities.",
+    "act": {
+      "kind": "http",
+      "description": "Send POST /api/quote/ with the Django test client.",
+      "method": "POST",
+      "path": "/api/quote/",
+      "body": {
+        "items": [
+          {
+            "id": 1,
+            "quantity": 3
+          }
+        ]
+      },
+      "headers": {
+        "Content-Type": "application/json"
+      }
+    },
+    "assertions": [
+      {
+        "key": "status",
+        "description": "The endpoint returns HTTP 200."
+      },
+      {
+        "key": "payload",
+        "description": "The decimal subtotal is 0.30."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. The decimal subtotal is 0.30.",
+    "concepts": [
+      "Decimal arithmetic and quantities"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_mixed",
+    "title": "Different lines are added together",
+    "purpose": "The decimal subtotal is 2.80.",
+    "arrange": "Stock screws at 0.10 and washers at 1.25. Send the listed line quantities.",
+    "act": {
+      "kind": "http",
+      "description": "Send POST /api/quote/ with the Django test client.",
+      "method": "POST",
+      "path": "/api/quote/",
+      "body": {
+        "items": [
+          {
+            "id": 1,
+            "quantity": 3
+          },
+          {
+            "id": 2,
+            "quantity": 2
+          }
+        ]
+      },
+      "headers": {
+        "Content-Type": "application/json"
+      }
+    },
+    "assertions": [
+      {
+        "key": "status",
+        "description": "The endpoint returns HTTP 200."
+      },
+      {
+        "key": "payload",
+        "description": "The decimal subtotal is 2.80."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. The decimal subtotal is 2.80.",
+    "concepts": [
+      "Decimal arithmetic and quantities"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_empty",
+    "title": "An empty quote uses two decimal places",
+    "purpose": "The decimal subtotal is 0.00.",
+    "arrange": "Stock screws at 0.10 and washers at 1.25. Send the listed line quantities.",
+    "act": {
+      "kind": "http",
+      "description": "Send POST /api/quote/ with the Django test client.",
+      "method": "POST",
+      "path": "/api/quote/",
+      "body": {
+        "items": []
+      },
+      "headers": {
+        "Content-Type": "application/json"
+      }
+    },
+    "assertions": [
+      {
+        "key": "status",
+        "description": "The endpoint returns HTTP 200."
+      },
+      {
+        "key": "payload",
+        "description": "The decimal subtotal is 0.00."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. The decimal subtotal is 0.00.",
+    "concepts": [
+      "Decimal arithmetic and quantities"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_unknown",
+    "title": "Unknown product IDs return HTTP 404",
+    "purpose": "The endpoint returns HTTP 404.",
+    "arrange": "Stock screws at 0.10 and washers at 1.25. Send the listed line quantities.",
+    "act": {
+      "kind": "http",
+      "description": "Send POST /api/quote/ with the Django test client.",
+      "method": "POST",
+      "path": "/api/quote/",
+      "body": {
+        "items": [
+          {
+            "id": 99,
+            "quantity": 1
+          }
+        ]
+      },
+      "headers": {
+        "Content-Type": "application/json"
+      }
+    },
+    "assertions": [
+      {
+        "key": "status",
+        "description": "The endpoint returns HTTP 404."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. The endpoint returns HTTP 404.",
+    "concepts": [
+      "Decimal arithmetic and quantities"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_repeated",
+    "title": "Separate lines for the same product both contribute",
+    "purpose": "The decimal subtotal is 0.30.",
+    "arrange": "Stock screws at 0.10 and washers at 1.25. Send the listed line quantities.",
+    "act": {
+      "kind": "http",
+      "description": "Send POST /api/quote/ with the Django test client.",
+      "method": "POST",
+      "path": "/api/quote/",
+      "body": {
+        "items": [
+          {
+            "id": 1,
+            "quantity": 1
+          },
+          {
+            "id": 1,
+            "quantity": 2
+          }
+        ]
+      },
+      "headers": {
+        "Content-Type": "application/json"
+      }
+    },
+    "assertions": [
+      {
+        "key": "status",
+        "description": "The endpoint returns HTTP 200."
+      },
+      {
+        "key": "payload",
+        "description": "The decimal subtotal is 0.30."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. The decimal subtotal is 0.30.",
+    "concepts": [
+      "Decimal arithmetic and quantities"
+    ]
+  }
+]

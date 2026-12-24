@@ -1,0 +1,149 @@
+[
+  {
+    "id": "posts.tests.BehaviorTests.test_west",
+    "title": "A region counts only its paid sales",
+    "purpose": "The paid West amounts add to 28.",
+    "arrange": "Create mixed paid and unpaid West sales and a paid East sale.",
+    "act": {
+      "kind": "http",
+      "description": "Send GET /api/sales/?region=West with the Django test client.",
+      "method": "GET",
+      "path": "/api/sales/",
+      "params": {
+        "region": "West"
+      }
+    },
+    "assertions": [
+      {
+        "key": "payload",
+        "description": "The paid West amounts add to 28."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. The paid West amounts add to 28.",
+    "concepts": [
+      "Aggregation and empty groups"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_east",
+    "title": "A separate region keeps its own total",
+    "purpose": "The East total excludes West.",
+    "arrange": "Create West and East sales.",
+    "act": {
+      "kind": "http",
+      "description": "Send GET /api/sales/?region=East with the Django test client.",
+      "method": "GET",
+      "path": "/api/sales/",
+      "params": {
+        "region": "East"
+      }
+    },
+    "assertions": [
+      {
+        "key": "payload",
+        "description": "The East total excludes West."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. The East total excludes West.",
+    "concepts": [
+      "Aggregation and empty groups"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_all",
+    "title": "The dashboard can total every region",
+    "purpose": "All paid sales add to 36.",
+    "arrange": "Create four sales across two regions.",
+    "act": {
+      "kind": "http",
+      "description": "Send GET /api/sales/ with the Django test client.",
+      "method": "GET",
+      "path": "/api/sales/"
+    },
+    "assertions": [
+      {
+        "key": "payload",
+        "description": "All paid sales add to 36."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. All paid sales add to 36.",
+    "concepts": [
+      "Aggregation and empty groups"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_empty",
+    "title": "A region with no orders returns zero",
+    "purpose": "An empty region displays zero.",
+    "arrange": "Keep the completed sales in two other regions.",
+    "act": {
+      "kind": "http",
+      "description": "Send GET /api/sales/?region=South with the Django test client.",
+      "method": "GET",
+      "path": "/api/sales/",
+      "params": {
+        "region": "South"
+      }
+    },
+    "assertions": [
+      {
+        "key": "payload",
+        "description": "An empty region displays zero."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. An empty region displays zero.",
+    "concepts": [
+      "Aggregation and empty groups"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_unpaid",
+    "title": "A region with only unpaid orders returns zero",
+    "purpose": "No amount contributes until paid.",
+    "arrange": "Create one unpaid sale in South.",
+    "act": {
+      "kind": "http",
+      "description": "Send GET /api/sales/?region=South with the Django test client.",
+      "method": "GET",
+      "path": "/api/sales/",
+      "params": {
+        "region": "South"
+      }
+    },
+    "assertions": [
+      {
+        "key": "payload",
+        "description": "No amount contributes until paid."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. No amount contributes until paid.",
+    "concepts": [
+      "Aggregation and empty groups"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_zero",
+    "title": "A paid zero-value order returns zero",
+    "purpose": "Zero is a valid numeric total.",
+    "arrange": "Create a paid sale recorded at zero.",
+    "act": {
+      "kind": "http",
+      "description": "Send GET /api/sales/?region=West with the Django test client.",
+      "method": "GET",
+      "path": "/api/sales/",
+      "params": {
+        "region": "West"
+      }
+    },
+    "assertions": [
+      {
+        "key": "payload",
+        "description": "Zero is a valid numeric total."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. Zero is a valid numeric total.",
+    "concepts": [
+      "Aggregation and empty groups"
+    ]
+  }
+]

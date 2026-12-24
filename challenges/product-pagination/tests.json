@@ -1,0 +1,172 @@
+[
+  {
+    "id": "posts.tests.BehaviorTests.test_first",
+    "title": "The first page starts at the beginning",
+    "purpose": "The first three IDs appear.",
+    "arrange": "Create IDs 1–7 in reverse order for three-item pages.",
+    "act": {
+      "kind": "http",
+      "description": "Send GET /api/products/?page=1 with the Django test client.",
+      "method": "GET",
+      "path": "/api/products/",
+      "params": {
+        "page": "1"
+      }
+    },
+    "assertions": [
+      {
+        "key": "status",
+        "description": "The endpoint returns HTTP 200."
+      },
+      {
+        "key": "payload",
+        "description": "The first three IDs appear."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. The first three IDs appear.",
+    "concepts": [
+      "Pagination offsets and stable ordering"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_second",
+    "title": "The second page begins after the first three records",
+    "purpose": "The second page contains the next three IDs.",
+    "arrange": "Create IDs 1–7 in reverse order for three-item pages.",
+    "act": {
+      "kind": "http",
+      "description": "Send GET /api/products/?page=2 with the Django test client.",
+      "method": "GET",
+      "path": "/api/products/",
+      "params": {
+        "page": "2"
+      }
+    },
+    "assertions": [
+      {
+        "key": "status",
+        "description": "The endpoint returns HTTP 200."
+      },
+      {
+        "key": "payload",
+        "description": "The second page contains the next three IDs."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. The second page contains the next three IDs.",
+    "concepts": [
+      "Pagination offsets and stable ordering"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_tail",
+    "title": "The final page includes the last record",
+    "purpose": "The final page contains the single remaining ID.",
+    "arrange": "Create IDs 1–7 in reverse order for three-item pages.",
+    "act": {
+      "kind": "http",
+      "description": "Send GET /api/products/?page=3 with the Django test client.",
+      "method": "GET",
+      "path": "/api/products/",
+      "params": {
+        "page": "3"
+      }
+    },
+    "assertions": [
+      {
+        "key": "status",
+        "description": "The endpoint returns HTTP 200."
+      },
+      {
+        "key": "payload",
+        "description": "The final page contains the single remaining ID."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. The final page contains the single remaining ID.",
+    "concepts": [
+      "Pagination offsets and stable ordering"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_beyond",
+    "title": "An out-of-range page is empty",
+    "purpose": "There are no records beyond the last page.",
+    "arrange": "Create IDs 1–7 in reverse order for three-item pages.",
+    "act": {
+      "kind": "http",
+      "description": "Send GET /api/products/?page=4 with the Django test client.",
+      "method": "GET",
+      "path": "/api/products/",
+      "params": {
+        "page": "4"
+      }
+    },
+    "assertions": [
+      {
+        "key": "status",
+        "description": "The endpoint returns HTTP 200."
+      },
+      {
+        "key": "payload",
+        "description": "There are no records beyond the last page."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. There are no records beyond the last page.",
+    "concepts": [
+      "Pagination offsets and stable ordering"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_invalid",
+    "title": "A page number below one is rejected",
+    "purpose": "The endpoint returns HTTP 400.",
+    "arrange": "Create IDs 1–7 in reverse order for three-item pages.",
+    "act": {
+      "kind": "http",
+      "description": "Send GET /api/products/?page=0 with the Django test client.",
+      "method": "GET",
+      "path": "/api/products/",
+      "params": {
+        "page": "0"
+      }
+    },
+    "assertions": [
+      {
+        "key": "status",
+        "description": "The endpoint returns HTTP 400."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. The endpoint returns HTTP 400.",
+    "concepts": [
+      "Pagination offsets and stable ordering"
+    ]
+  },
+  {
+    "id": "posts.tests.BehaviorTests.test_far",
+    "title": "A distant page is empty",
+    "purpose": "No partial record appears far beyond the dataset.",
+    "arrange": "Create IDs 1–7 in reverse order for three-item pages.",
+    "act": {
+      "kind": "http",
+      "description": "Send GET /api/products/?page=30 with the Django test client.",
+      "method": "GET",
+      "path": "/api/products/",
+      "params": {
+        "page": "30"
+      }
+    },
+    "assertions": [
+      {
+        "key": "status",
+        "description": "The endpoint returns HTTP 200."
+      },
+      {
+        "key": "payload",
+        "description": "No partial record appears far beyond the dataset."
+      }
+    ],
+    "catches": "Protects this acceptance criterion. No partial record appears far beyond the dataset.",
+    "concepts": [
+      "Pagination offsets and stable ordering"
+    ]
+  }
+]

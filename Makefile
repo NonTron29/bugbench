@@ -64,3 +64,14 @@ frontend-explorer-test:
 
 frontend-personal-tests:
 	BUGBENCH_PERSONAL_TESTS=1 BUGBENCH_BROWSER_LIVE=1 npm --prefix frontend run test:browser -- tests/personal-tests.spec.ts --project desktop
+
+.PHONY: validate-challenges validate-challenges-fast
+validate-challenges:
+	$(MANAGE) validate_challenges $(SLUG) --docker $(VALIDATION_FLAGS)
+
+validate-challenges-fast:
+	$(MANAGE) validate_challenges $(SLUG)
+
+.PHONY: frontend-curriculum-test
+frontend-curriculum-test:
+	BUGBENCH_CURRICULUM=1 BUGBENCH_BROWSER_LIVE=1 npm --prefix frontend run test:browser -- tests/curriculum.spec.ts --project desktop

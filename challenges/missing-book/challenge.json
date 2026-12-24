@@ -1,0 +1,79 @@
+{
+  "slug": "missing-book",
+  "version": 1,
+  "order": 2,
+  "title": "An unknown book ID returns a server error",
+  "difficulty": "Easy",
+  "category": "Django Fundamentals",
+  "tags": [
+    "Object retrieval and HTTP 404"
+  ],
+  "skill": "Object retrieval and HTTP 404",
+  "estimated_minutes": 15,
+  "report": "A librarian reported that opening a saved book link after the title was removed shows our server error page.",
+  "actual_behavior": "A well-formed ID for a deleted book raises a server error.",
+  "expected_behavior": "The book detail endpoint returns the requested book when it exists and HTTP 404 for missing or malformed identifiers.",
+  "reproduction_steps": [
+    "Create one remaining book, then request a different numeric ID.",
+    "Send GET /api/books/99/.",
+    "Compare the result with this requirement. The book detail endpoint returns the requested book when it exists and HTTP 404 for missing or malformed identifiers."
+  ],
+  "learning_objectives": [
+    "Object retrieval and HTTP 404"
+  ],
+  "acceptance_criteria": [
+    "A removed book returns HTTP 404",
+    "An existing ID returns the matching record",
+    "A nonnumeric identifier returns HTTP 404",
+    "An empty catalog returns HTTP 404"
+  ],
+  "files": [
+    {
+      "path": "manage.py",
+      "editable": false
+    },
+    {
+      "path": "blog/settings.py",
+      "editable": false
+    },
+    {
+      "path": "blog/urls.py",
+      "editable": false
+    },
+    {
+      "path": "posts/models.py",
+      "editable": false
+    },
+    {
+      "path": "posts/urls.py",
+      "editable": false
+    },
+    {
+      "path": "posts/views.py",
+      "editable": true
+    },
+    {
+      "path": "posts/tests.py",
+      "editable": false
+    },
+    {
+      "path": "posts/assertions.py",
+      "editable": false
+    },
+    {
+      "path": "posts/migrations/0001_initial.py",
+      "editable": false
+    },
+    {
+      "path": "my_tests.py",
+      "editable": true,
+      "custom_test": true
+    }
+  ],
+  "expected_tests": [
+    "posts.tests.BehaviorTests.test_unknown",
+    "posts.tests.BehaviorTests.test_matching",
+    "posts.tests.BehaviorTests.test_malformed",
+    "posts.tests.BehaviorTests.test_empty"
+  ]
+}

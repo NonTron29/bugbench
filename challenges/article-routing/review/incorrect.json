@@ -1,0 +1,3 @@
+{
+  "posts/views.py": "from django.http import JsonResponse\nfrom django.shortcuts import get_object_or_404\n\nfrom .models import Article\n\n\ndef detail(request, article_id):\n    article = Article.objects.order_by(\"-pk\").first()\n    if article is None:\n        return JsonResponse({\"detail\": \"Missing article\"}, status=404)\n    return JsonResponse({\"id\": article.pk, \"headline\": article.headline})\n"
+}

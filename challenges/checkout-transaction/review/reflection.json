@@ -1,0 +1,4 @@
+{
+  "question": "Why must the exception cross the atomic boundary?",
+  "answer": "Django uses the exception leaving the block to decide to roll back its writes."
+}

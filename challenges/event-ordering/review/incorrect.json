@@ -1,0 +1,3 @@
+{
+  "posts/views.py": "from django.http import JsonResponse\n\nfrom .models import Event\n\n\ndef events(request):\n    events = Event.objects.order_by(\"pk\")\n    return JsonResponse({\"events\": list(events.values_list(\"name\", flat=True))})\n"
+}
